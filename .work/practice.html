@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08121e">
+<title>巴拉莱卡 · 钢琴跟弹</title>
+<style>
+/*TABLET_CSS*/
+</style>
+</head>
+<body>
+<main>
+<header class="flex between">
+<div class="flex brand"><svg width="31" height="34" viewBox="0 0 31 34" aria-hidden="true"><path d="M3 11v15 M11 3v15" stroke="#60e4d7" stroke-width="5" stroke-linecap="round"/><path d="M19 11v20 M27 5v17" stroke="#ffc267" stroke-width="5" stroke-linecap="round"/></svg><h1>巴拉莱卡</h1><span id="subtitle">门尼　/　钢琴弹唱简编</span></div>
+<div class="flex tools">
+<div class="flex legend"><span class="hand R">右手</span><span class="hand L">左手</span></div>
+<label id="previewPicker"><span>预看</span><select id="lookahead" aria-label="落键区预看小节数">
+<option value="0" id="autoBars">自动</option>
+<option value="1">1 小节</option><option value="2">2 小节</option><option value="3">3 小节</option><option value="4">4 小节</option>
+<option value="5">5 小节</option><option value="6">6 小节</option><option value="8">8 小节</option><option value="10">10 小节</option><option value="12">12 小节</option>
+</select></label>
+<button id="focusMode" aria-pressed="false" type="button" title="收起键位表和下方选项，扩大落键区" aria-label="专注模式"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg><span>专注</span></button>
+<button id="more" type="button" aria-controls="options" aria-haspopup="dialog">设置</button>
+<a id="savePdf" href="output/pdf/巴拉莱卡-钢琴跟弹谱.pdf" download="巴拉莱卡-钢琴跟弹谱.pdf">琴谱</a>
+</div>
+</header>
+<div class="screen">
+<div id="lyric" aria-label="同步歌词"><p id="now">准备好右手</p><p id="next">A4　C5　E5</p></div>
+<div class="flex between line"><span id="place"></span><span id="tip"></span><div id="beat" aria-label="四拍"><i>1</i><i>2</i><i>3</i><i>4</i></div></div>
+<div id="staffHost" role="group" aria-label="双手五线谱，轻点小节可以跳转">
+<svg id="sheet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none"></svg>
+<div id="staffCursor" hidden></div><div id="targets"></div>
+</div>
+<div id="strip" aria-label="当前小节的双手键位"><div><div class="row R">右手</div><div class="row L">左手</div></div></div>
+<div id="roll"><canvas id="keys" aria-label="下落的金色音块对应右手，青色对应左手。音块落到琴键就按下，灯灭松手。"></canvas></div>
+<div id="helper"><div id="fingers"><span><i>1</i>拇指</span><span><i>2</i>食指</span><span><i>3</i>中指</span><span><i>4</i>无名指</span><span><i>5</i>小指</span></div><p id="message" role="status"></p></div>
+</div>
+<div id="transport">
+<button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg><span>播放</span></button>
+<button type="button" id="prev" title="上一组落键（左方向键）">上一组</button><button type="button" id="nextGroup" title="下一组落键（右方向键）">下一组</button>
+<input aria-label="选择要练的小节" id="seek" type="range" min="1" max="109" value="9" step="0.01">
+<output id="position"></output>
+</div>
+<div class="params">
+<label><span class="caption">段落</span><select id="part" aria-label="练习段落"><option value="9-12">入门 · 9-12 小节</option><option value="1-109">整首 · 1-109 小节</option><option value="13-16">换手 · 13-16 小节</option><option value="16-18">左手加入 · 16-18</option><option value="31-32">黑键换指 · 31-32</option><option value="57-60">副歌拆拍 · 57-60</option></select></label>
+<label><span class="caption">速度</span><select id="speed" aria-label="每分钟拍数"><option value="45">45 拍</option><option value="60" selected>60 拍</option><option value="72">72 拍</option><option value="85">85 拍</option><option value="100">100 拍</option><option value="target">目标速度</option></select></label>
+<label><span class="caption">练习</span><select id="hand" aria-label="练习哪只手"><option value="B">双手</option><option value="R">只练右手</option><option value="L">只练左手</option></select></label>
+<label class="check"><input type="checkbox" id="loop" checked>循环这段</label>
+<label class="check"><input type="checkbox" id="click" checked>节拍器</label>
+<label class="check"><input type="checkbox" id="test">只听节拍</label>
+<button id="whole" class="weak" type="button">整首示范</button>
+</div>
+</main>
+<dialog id="options" aria-labelledby="adjustTitle">
+<div class="flex between modalTop"><h2 id="adjustTitle">练习设置</h2><button id="closeOpts" type="button">完成</button></div>
+<div class="inset">
+<div class="flex"><label>从第<input id="lo" type="number" min="1" max="109" value="9">小节</label><label>到第<input id="hi" type="number" min="1" max="109" value="12">小节</label><button id="setPart">练这一段</button><button id="jump">从段首开始</button></div>
+<p id="selectionError" role="alert"></p>
+<hr><p id="status" role="status"></p>
+<div class="flex opt"><label>歌词提前<input id="delay" type="range" min="-2000" max="2000" value="0" step="50">推后</label><span id="offset">0.00 秒</span><button id="retry">重新联网匹配</button><label class="file">用自己的歌词<input type="file" accept=".lrc,.srt,.vtt,.txt" id="lrc"></label></div>
+<hr>
+<p>点五线谱里的小节就能跳到那里。上行用右手，下行用左手。金色竖线标出当前进度，音符亮起时按下同色琴键。</p>
+<p>“预看”会随屏幕高度自动调整，也能自己选小节数。音块接近琴键时，间距会变大，方便看指号。想让远处的字也变大，就少看几小节。落键区左边是小节号，↺ 表示回到段首。点“专注”可以收起键位表和下方选项，再点“恢复”就能调速度和段落。</p>
+<p>点播放，先听四拍。音块碰到琴键就按，灯灭就松手。圆圈指手指，字母旁的小数字指音区。上下两行对齐就一起弹。“延”是按住，“休”是休息。每格一拍，竖线分开前后两个半拍。</p>
+<p>空格播放或暂停，左右方向键逐组听。拖动进度条可跳小节。选“只听节拍”就能关掉示范琴声，保留歌词和琴键提示。单独按“上一组”或“下一组”仍能听到相应的音。如果这一段左手全休，可以从第 16 小节开始练左手。</p>
+<p>歌词按歌曲时间轴逐句显示，换速时自动跟随。可使用原唱时间轴的 LRC、SRT 或 VTT。网络不可用时，键盘仍可练习。导入的歌词只留在本页，用完关闭即可。</p>
+<div class="sources"><p>词曲及原唱　门尼　·　<a href="https://www.youtube.com/watch?v=fh0Dpb4c_xQ" target="_blank" rel="noreferrer">原曲</a>　·　<a id="lySource" href="https://lrclib.net/api/get/34391114" target="_blank" rel="noreferrer">同步歌词来自 LRCLIB</a>　·　<a href="https://www.qupu100.com/jitapudq/19346.html" target="_blank" rel="noreferrer">濮宇弹唱谱</a>　·　<a href="https://musescore.com/user/72934324/scores/32151089" target="_blank" rel="noreferrer">Sunnic 分谱</a></p>
+<p>钢琴采用 Alexander Holm 的 <a href="https://sfzinstruments.github.io/pianos/salamander/" target="_blank" rel="noreferrer">Salamander Grand Piano v3</a>，经 Tone.js 分发，按 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a> 使用。采样经过裁剪、移调、声道混合及重采样。</p>
+<p>五线谱由 Verovio 排版，和可下载的钢琴伴奏谱使用相同的音符与节奏。</p></div>
+</div></dialog>
+<script>
+'use strict';
+const score=/*SCORE*/null, bank=/*SOUND*/null;
+const $=id=>document.getElementById(id), clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+const embeddedPDF=/*PDF*/null;
+if(embeddedPDF)$('savePdf').href='data:application/pdf;base64,'+embeddedPDF;
+const canvas=$('keys'),ctx=canvas.getContext('2d'),names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const label=m=>names[m%12]+(Math.floor(m/12)-1),black=m=>names[m%12].length===2;
+const section=b=>score.sections.find(([l,h])=>b>=l&&b<=h)[2];
+const events=score.notes.map(([q,d,r,side,notes,fingers,art,g])=>({q,d,r,side,notes,fingers,art,g}));
+for(const [l,h,n] of score.sections)$('part').add(new Option(n+' · '+l+'-'+h,l+'-'+h));
+const custom=new Option('自选小节','custom');custom.disabled=true;$('part').add(custom);
+const colors={R:'#ffc267',L:'#60e4d7'},ink={R:'#3c250b',L:'#072c32'};
+let left=32,right=48,position=32,playing=false,first=true,speed=60,hand='B',applied=0,origin=32,anchor=0,nextAnchor=null;
+let audio=null,mix=null,sourceBus=null,alarm=null,lastGrid='',resting=false,counting=false;
+let lyrics=[],lyricRun=0,lyricState='',pngW=0,pngH=0;
+const buffers=new Map();
+const T=(x,s=speed)=>s==='target'?(Math.min(x,128)+Math.max(0,x-420))*60/115+Math.max(0,Math.min(x,420)-128)*60/118:x*60/s;
+const Q=(t,s=speed)=>{const a=128*60/115,b=a+292*60/118;return s==='target'?(Math.min(t,a)+Math.max(0,t-b))*115/60+Math.max(0,Math.min(t,b)-a)*118/60:t*s/60};
+const bpm=q=>speed==='target'?(q<128||q>=420?115:118):speed;
+const allow=e=>hand==='B'||e.side===hand;
+const stamp=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const write=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+const COLORS=['R','L'];
+const boxes=Array.from({length:4},()=>{
+ const b=document.createElement('div');b.innerHTML='<div class="row R"></div><div class="row L"></div><i class="underline"></i>';
+ $('strip').appendChild(b);return b;
+});
+
+function parseText(raw){
+ const text=raw.replace(/^\uFEFF/,'').replace(/\r/g,'');
+ const shift=Number(text.match(/\[offset:\s*([+-]?\d+)\]/i)?.[1]||0)/1000;
+ let list=[];
+ for(const line of text.split('\n')){
+   const stamps=[...line.matchAll(/\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]/g)];
+   if(!stamps.length)continue;
+   const value=line.replace(/\[[^\]]+\]/g,'').replace(/<[^>]*>/g,'').trim();
+   for(const m of stamps)list.push({t:60*Number(m[1])+Number(m[2].replace(':','.'))-shift,value});
+ }
+ if(!list.length){
+   for(const part of text.split(/\n\s*\n/)){
+      const m=part.match(/(?:(\d+):)?(\d{1,2}):(\d{1,2}[.,]\d+)\s+-->[^\n]*\n([\s\S]+)/);
+      if(m)list.push({t:+(m[1]||0)*3600+(+m[2])*60+Number(m[3].replace(',','.')),value:m[4].replace(/<[^>]*>/g,'').trim()});
+   }
+ }
+ list.sort((a,b)=>a.t-b.t);
+ return list.filter(r=>r.t<230&&r.t>=-2&&r.value.length&&r.value.length<180);
+}
+async function onlineLyrics(){
+ const call=++lyricRun;
+ lyricState='正在连接歌词服务';
+ write('status',lyricState);
+ for(const id of [34391114,38327839]){
+   try{
+     const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),8000);
+     const response=await fetch('https://lrclib.net/api/get/'+id,{credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
+     clearTimeout(timeout);
+     if(call!==lyricRun)return;
+     if(!response.ok)continue;
+     const data=await response.json(),rows=parseText(data.syncedLyrics||'');
+     if(call!==lyricRun)return;
+     if(data.artistName!=='门尼'||!data.trackName.includes('巴拉莱卡')||Math.abs(data.duration-225)>1.5||rows.length<75||Math.abs(rows[0].t-17.04)>.5)continue;
+     lyrics=rows;lyricState='同步歌词 · LRCLIB';
+     $('lySource').href='https://lrclib.net/api/get/'+id;
+     write('status',lyricState);redraw();return;
+   }catch(err){if(call!==lyricRun)return;}
+ }
+ if(call!==lyricRun)return;
+ lyricState='未连上歌词服务，可在设置里重试或导入歌词';
+ write('status',lyricState);redraw();
+}
+$('lrc').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>1e6){write('status','请选择小于 1 MB 的歌词文本');return;}
+ const raw=await file.text(),rows=parseText(raw);
+ if(!rows.length){write('status','没有读到时间戳，请用 LRC、SRT 或 VTT');return}
+ ++lyricRun;lyrics=rows;lyricState='已使用本地歌词';write('status',lyricState);redraw();
+});
+$('retry').onclick=onlineLyrics;
+$('delay').oninput=()=>{applied=Number($('delay').value)/1000;write('offset',(applied>0?'+':'')+applied.toFixed(2)+' 秒');redraw()};
+function lyricDisplay(q,b){
+ // The song file has a short opening before the first musical downbeat.
+ const t=T(q,'target')+.94-applied;
+ if(!lyrics.length){
+   write('now',section(b));write('next',lyricState||'按播放，先听四拍');return;
+ }
+ let i=-1;
+ while(i+1<lyrics.length&&lyrics[i+1].t<=t+.0001)i++;
+ const intro=q<28&&i<0;
+ let current=i<0?(intro?'前奏':'准备进唱'):lyrics[i].value;
+ let nxt=lyrics[i+1]?.value||'';
+ // A singer often picks up before beat 1. Preview the correct return when looping.
+ if($('loop').checked&&left>=32&&right-left>=8&&q>right-6){
+   const firstTime=T(left,'target')+.94-applied;
+   const endTime=T(right,'target')+.94-applied;
+   let j=lyrics.length-1;while(j>=0&&lyrics[j].t>firstTime+.0001)j--;
+   const inPickup=j>=0&&firstTime-lyrics[j].t<.77;
+   if(inPickup){
+     const wrap=endTime-(firstTime-lyrics[j].t);
+     if(t>=wrap){current=lyrics[j].value;nxt=lyrics[j+1]?.value||'';}
+     else if(!lyrics[i+1]||lyrics[i+1].t>=wrap-.28)nxt=lyrics[j].value;
+     if(i>0&&lyrics[i].t>wrap-.25&&t<wrap){current=lyrics[i-1].value;nxt=lyrics[j].value;}
+   }
+ }
+ if(intro&&q<24)nxt='第 8 小节末尾准备进唱';
+ if(q>=436){write('now','全曲结束');write('next','');return}
+ write('now',current);write('next',nxt);
+}
+function ready(){
+ if(audio)return;
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+ mix=audio.createGain();mix.gain.value=.84;mix.connect(audio.destination);
+ for(const [m,s] of Object.entries(bank)){
+   const z=atob(s),buf=audio.createBuffer(1,z.length/2,22050),out=buf.getChannelData(0);
+   for(let k=0;k<out.length;k++)out[k]=((z.charCodeAt(k*2)|z.charCodeAt(k*2+1)<<8)<<16>>16)/32768;
+   buffers.set(+m,buf);
+ }
+}
+function detach(){
+ if(sourceBus){
+   const old=sourceBus,now=audio.currentTime;
+   old.gain.cancelScheduledValues(now);
+   old.gain.setValueAtTime(1,now);old.gain.linearRampToValueAtTime(0,now+.012);
+   setTimeout(()=>old.disconnect(),35);sourceBus=null;
+ }
+ nextAnchor=null;
+}
+function newBus(){detach();sourceBus=audio.createGain();sourceBus.connect(mix)}
+function tone(ev,when,dur){
+ const n=ev.notes.length;
+ for(let i=0;i<n;i++){
+   const m=ev.notes[i],src=audio.createBufferSource(),g=audio.createGain();
+   const vol=ev.g*(ev.side==='L'?.89:1)*(n===1?1:(i===0?.70:i===n-1?.78:.61));
+   src.buffer=buffers.get(m);src.connect(g);g.connect(sourceBus);
+   g.gain.value=vol;g.gain.setValueAtTime(vol,when+dur);
+   g.gain.setTargetAtTime(.00001,when+dur,m<52?.08:.061);
+   src.start(when+i*.0025);src.stop(when+dur+.45);
+ }
+}
+function click(when,strong,pre){
+ const src=audio.createOscillator(),g=audio.createGain();src.frequency.value=strong?1510:990;
+ const v=(strong?.146:.096)*(pre?1:.54);
+ g.gain.setValueAtTime(v,when);g.gain.exponentialRampToValueAtTime(.0001,when+.062);
+ src.connect(g);g.connect(sourceBus);src.start(when);src.stop(when+.065);
+}
+let until;
+function plan(start){until=start}
+function queue(){
+ if(!playing||!audio||!sourceBus)return;
+ const now=audio.currentTime;
+ if(nextAnchor!==null&&now>=nextAnchor){
+   origin=left;anchor=nextAnchor;nextAnchor=null;plan(left+.9);
+ }
+ if(now>=anchor)counting=false;
+ position=now<anchor?origin+(counting?(now-anchor)*bpm(origin)/60:0):Q(T(origin)+now-anchor);
+ if(position>=right-1e-7){
+   if($('loop').checked){
+     anchor+=T(right)-T(origin);origin=left;plan(left);
+     position=left;
+   }else{
+     endAtStop();return;
+   }
+ }
+ const atEnd=anchor+T(right)-T(origin);
+ const upper=Math.min(right,Q(T(origin)+now-anchor+.38));
+ if(upper>until){schedule(until,upper,origin,anchor);until=upper;}
+ if($('loop').checked&&atEnd-now<.33&&nextAnchor===null){
+   nextAnchor=atEnd;schedule(left,left+.9,left,nextAnchor);
+ }
+}
+function schedule(l,h,base,at){
+ if($('click').checked)for(let k=Math.ceil(l-1e-7);k<h-1e-7;k++){
+   click(at+T(k)-T(base),k%4===0,false);
+ }
+ if($('test').checked)return;
+ for(const e of events){
+   if(e.q>=h-1e-7)break;
+   if(e.q<l-1e-7||!allow(e))continue;
+   const when=at+T(e.q)-T(base),dur=T(e.q+e.r)-T(e.q);
+   if(when>audio.currentTime-.07)tone(e,Math.max(when,audio.currentTime),dur);
+ }
+}
+function paintButton(){
+ $('play').querySelector('span').textContent=playing?'暂停':resting?'重播':first?'播放':'继续';
+ $('play').querySelector('path').setAttribute('d',playing?'M4 3h4v14H4zM12 3h4v14h-4z':'M4 2L18 10L4 18Z');
+}
+function start(preface){
+ if(playing)return;
+ ready();
+ if(audio.state!=='running')audio.resume().catch(()=>write('message','请在浏览器中允许播放声音'));
+ newBus();
+ if(resting||position>=right-.001){position=left;resting=false;preface=true}
+ origin=clamp(position,left,right-.001);
+ counting=!!preface;
+ const dt=60/bpm(origin);
+ anchor=audio.currentTime+.065+(preface?dt*4:0);
+ if(preface)for(let i=4;i>0;i--)click(anchor-dt*i,i===4,true);
+ if(!preface&&!$('test').checked)for(const e of events){
+    if(e.q<origin-1e-6&&e.q+e.r>origin+.08&&allow(e))tone(e,anchor,T(e.q+e.r)-T(origin));
+ }
+ plan(origin);playing=true;first=false;paintButton();
+ clearInterval(alarm);alarm=setInterval(queue,30);queue();redraw();
+}
+function stop(clear=true){
+ if(playing){
+   if(audio.currentTime<anchor){position=origin;first=counting}
+   else{
+     position=clamp(Q(T(origin)+audio.currentTime-anchor),left,right);
+     if(nextAnchor!==null&&audio.currentTime>=nextAnchor)position=clamp(Q(T(left)+audio.currentTime-nextAnchor),left,right);
+     if(position===left)first=true;
+   }
+ }
+ counting=false;
+ playing=false;clearInterval(alarm);alarm=null;
+ if(clear)detach();paintButton();redraw()
+}
+function endAtStop(){
+ playing=false;clearInterval(alarm);alarm=null;position=right;resting=true;first=false;paintButton();redraw();
+}
+function flip(){if(playing)stop();else start(first)}
+function step(dir){
+ stop();
+ const rows=events.filter(e=>e.q>=left&&e.q<right&&allow(e));
+ if(!rows.length){write('message','这段没有所选手的琴音，请切换到双手或换一段。');return;}
+ const nu=dir>0?rows.find(e=>e.q>position+.001)||rows[0]:[...rows].reverse().find(e=>e.q<position-.001)||rows[rows.length-1];
+ position=nu.q;resting=false;first=false;ready();audio.resume();newBus();
+ for(const ev of rows.filter(e=>e.q===position))tone(ev,audio.currentTime+.025,.58);
+ paintButton();redraw();
+}
+$('prev').onclick=()=>step(-1);$('nextGroup').onclick=()=>step(1);$('play').onclick=flip;
+function range(l,r,loop){
+ stop();left=(l-1)*4;right=r*4;position=left;first=true;resting=false;
+ $('seek').min=String(l);$('seek').max=String(r+1);
+ $('lo').value=l;$('hi').value=r;$('loop').checked=loop;
+ if(hand==='L'&&!events.some(e=>e.q>=left&&e.q<right&&allow(e))){hand='B';$('hand').value='B'}
+ paintButton();redraw();
+}
+$('part').onchange=()=>{const [lo,hi]=$('part').value.split('-').map(Number);range(lo,hi,hi-lo<108)};
+$('setPart').onclick=()=>{
+ const l=$('lo').valueAsNumber,h=$('hi').valueAsNumber;
+ if(!Number.isInteger(l)||!Number.isInteger(h)||l<1||l>h||h>109){write('selectionError','小节范围是 1 到 109，结束小节要大于或等于开始小节。');return}
+ custom.textContent='自选 · '+l+'-'+h;$('part').value='custom';range(l,h,true);closeSettings();
+};
+$('whole').onclick=()=>{
+ stop();$('part').value='1-109';$('speed').value=speed='target';$('hand').value=hand='B';$('test').checked=false;$('click').disabled=false;$('click').checked=false;
+ range(1,109,false);start(true);
+};
+$('jump').onclick=()=>{stop();position=left;first=true;resting=false;paintButton();redraw()};
+function adjust(){
+ const resume=playing;stop();speed=$('speed').value==='target'?'target':Number($('speed').value);hand=$('hand').value;
+ if(resume)start(first);else redraw();
+}
+for(const id of ['speed','hand','loop','click'])$(id).onchange=adjust;
+let previousClick=true;
+$('test').onchange=()=>{
+ if($('test').checked){previousClick=$('click').checked;$('click').checked=true;$('click').disabled=true}
+ else{$('click').disabled=false;$('click').checked=previousClick}
+ adjust();
+};
+let wasRunning=false;
+$('seek').oninput=()=>{
+ if(playing)wasRunning=true;stop();
+ const q=Math.floor(+$('seek').value-1)*4;position=clamp(q,left,right-4);
+ first=true;resting=false;paintButton();redraw();
+};
+$('seek').onchange=()=>{if(wasRunning){wasRunning=false;start(true)}};
+window.addEventListener('keydown',e=>{
+ if($('options').open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea,summary,a'))return;
+ if(e.code==='Space'&&e.target.matches('button')&&e.target.id!=='play')return;
+ if(e.code==='Space'||e.code==='ArrowRight'||e.code==='ArrowLeft'){
+   e.preventDefault();if(e.code==='Space'){if(!e.repeat)flip()}else step(e.code==='ArrowRight'?1:-1);
+ }
+});
+
+/*SHEET_JS*/
+
+/*ROLL_JS*/
+
+function renderGrid(b,local,count){
+ const signature=b+'/'+hand;
+ if(signature!==lastGrid){
+   score.grid[b-1].forEach((groups,i)=>groups.forEach((vals,h)=>{
+     let el=boxes[i].children[h];el.replaceChildren();
+     el.classList.toggle('off',hand!=='B'&&hand!==COLORS[h]);
+     for(const v of vals){
+       const s=document.createElement('span');s.textContent=v;
+       if(v==='休'||v==='延')s.className='quiet';
+       el.append(s);
+     }
+   }));
+   lastGrid=signature;
+ }
+ const on=Math.floor(local)%4;
+ boxes.forEach((el,i)=>{
+   el.classList.toggle('here',!resting&&!count&&i===on);
+   el.children[2].style.width=i===on&&!count&&!resting?(94*(local%1))+'%':'0%';
+   $('beat').children[i].classList.toggle('active',!resting&&on===i);
+ });
+}
+function redraw(){
+ const q=resting?right:position,count=playing&&counting&&q<origin-.00001;
+ const focus=clamp(count?origin:q,left,right-.00001);
+ const bar=Math.floor(focus/4)+1,local=((q%4)+4)%4;
+ const secs=T(clamp(q,left,right))-T(left),dur=T(right)-T(left);
+ write('position',stamp(count?T(origin)-T(left):secs)+' / '+stamp(dur));
+ const barName=section(bar);
+ write('place',count?'预备 · '+clamp(Math.ceil(origin-q),1,4)+' 拍':resting?'练习完成':barName+'　'+bar+' / 109');
+ write('tip',count?'先听四拍，准备第 '+bar+' 小节':score.guide[bar-1]);
+ $('seek').value=String(focus/4+1);
+ $('seek').setAttribute('aria-valuetext','第 '+bar+' 小节');
+ renderGrid(bar,local,count);
+ lyricDisplay(q,bar);
+ drawStaff(bar,focus,count);
+ drawKeyboard(q,count);
+ const empty=!activeByHand();
+ write('message',empty?'这一段所选的手休息。切换练习段落，或选择双手。':resting?'弹完了。选两个不熟的小节，再慢练一遍。':$('test').checked?'轮到你弹了。听四拍后照着亮键弹，先稳住节拍。':!playing&&first?'点五线谱跳小节，音块落到琴键时按下。':!playing?'已暂停。点上一组或下一组，逐个找键。':(bpm(focus)+' 拍 / 分　·　'+(hand==='B'?'双手':hand==='L'?'仅左手':'仅右手')+'　·　'+($('loop').checked?'循环':'单次')));
+}
+function animation(){
+ if(playing){
+   const q=origin+(audio.currentTime-anchor)*bpm(origin)/60;
+   position=audio.currentTime<anchor?(counting?q:origin):Q(T(origin)+audio.currentTime-anchor);
+   if(position>=right-.00001)queue();
+   redraw();
+ }
+ requestAnimationFrame(animation);
+}
+const observer=new ResizeObserver(sizeCanvas);observer.observe(canvas);observer.observe($('staffHost'));
+window.addEventListener('resize',requestLayout,{passive:true});
+window.addEventListener('pageshow',requestLayout);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',requestLayout,{passive:true});
+sizeCanvas();range(9,12,true);paintButton();onlineLyrics();requestAnimationFrame(animation);
+</script></body></html>
+
+

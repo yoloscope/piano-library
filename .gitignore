@@ -1,0 +1,28 @@
+# Local build outputs, test frames, repeated downloads and private settings
+/tmp/
+/*.zip
+**/__pycache__/
+*.py[cod]
+*.log
+.venv/
+.env
+.env.*
+.vscode/
+.idea/
+.codex/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep only the app, renderers, checks and licensed input samples
+/.work/*
+!/.work/*.py
+/.work/tablet-template.py
+!/.work/practice.html
+!/.work/roll.js
+!/.work/sheet.js
+!/.work/tablet.css
+!/.work/check_tablet.cjs
+!/.work/piano/
+/.work/piano/*
+!/.work/piano/*.mp3
