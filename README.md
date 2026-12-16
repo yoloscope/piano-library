@@ -8,12 +8,14 @@
 
 | 曲目 | 弹法 | 练习起点 | 跟弹 | 琴谱 | 试听 |
 | --- | --- | --- | --- | --- | --- |
+| Another Day of Sun · 白键入门版 | C 大调独奏，118 小节 | 第 1 小节，右手 48 拍 | [分五步练](https://yoloscope.github.io/piano-library/another-day-of-sun-easy.html) | [10 页 PDF](https://yoloscope.github.io/piano-library/another-day-of-sun-easy.pdf) | [MP3](https://yoloscope.github.io/piano-library/another-day-of-sun-easy.mp3) |
 | Another Day of Sun · 爱乐之城 | 进阶独奏，118 小节 | 第 1–2 小节，右手 54 拍 | [开始练习](https://yoloscope.github.io/piano-library/another-day-of-sun.html) | [11 页 PDF](https://yoloscope.github.io/piano-library/another-day-of-sun.pdf) | [MP3](https://yoloscope.github.io/piano-library/another-day-of-sun.mp3) |
 | 巴拉莱卡 · 门尼 | 入门弹唱伴奏，109 小节 | 第 9–12 小节，60 拍 | [开始练习](https://yoloscope.github.io/piano-library/balalaika.html) | [16 页 PDF](https://yoloscope.github.io/piano-library/balalaika.pdf) | [MP3](https://yoloscope.github.io/piano-library/balalaika.mp3) |
 
 ## 第一次跟弹
 
-- **Another Day of Sun**　点「整首示范」可以听双手演奏。回到起步练习，找到中央 C（C4），用右手拇指、中指、小指依次弹 A♭3、C4、E♭4。第三拍开头有十六分休止。开头弹稳了再换左手，最后合手。全曲分 17 段，第 92–94 小节可单独循环练转调。
+- **Another Day of Sun 白键入门版**　想先听全曲就点「整首示范」。点「① 右手」回到第一小节，用拇指、中指、小指依次弹 F4、A4、C5。第 3 拍开头空一小格，再弹 F4。点「② 左手」，中指只弹一次 F3，按两拍、松两拍。接着合手、连弹两小节、四小节。PDF 第 2 页有手位图和节奏拆解。全曲分 17 段，先用 48 拍练，弹稳后逐步加到 96 拍。
+- **Another Day of Sun 进阶版**　点「整首示范」可以听双手演奏。回到起步练习，找到中央 C（C4），用右手拇指、中指、小指依次弹 A♭3、C4、E♭4。第三拍开头有十六分休止。开头弹稳了再换左手，最后合手。全曲分 17 段，第 92–94 小节可单独循环练转调。
 - **巴拉莱卡**　自己唱旋律，右手伴奏。用拇指、中指、小指同时按下 A4、C5、E5，轻弹四次。手形不变，向右挪一个白键，弹 B4、D5、F5。第 16 小节再加入左手。
 - **看谱与落键**　金色为右手，青色为左手。音块到琴键时按，灯灭时松开。两手都从拇指到小指依次编号 1 到 5，指法可按手型调整。点五线谱跳小节，用「上一组」「下一组」逐个听音。
 - **平板练习**　横竖屏都显示双手五线谱。「预看」可调落键区的可见小节数，「专注」腾出更多空间。收藏、段落、速度、手别和进度保存在当前设备的当前浏览器里，从谱库点「继续练习」回到上次的小节。
@@ -45,6 +47,6 @@ python -X utf8 library/check.py
 
 ## 编曲与资料
 
-- **Another Day of Sun**　作曲 Justin Hurwitz，作词 Benj Pasek、Justin Paul。参考 [Holden Mui 声乐与钢琴谱](https://holdenmui.com/files/scores/arrangements/anotherdayofsun.pdf)和 [Faber 合唱谱样张](https://faber-product-media.s3.amazonaws.com/fc7c0ae6-3a1b-4986-b9a4-d85e382714e6)。这是双手钢琴练习编曲。主题、切分节奏和升调保留，低音、和弦配置、舞段和过门经过重编。
+- **Another Day of Sun**　作曲 Justin Hurwitz，作词 Benj Pasek、Justin Paul。参考 [Holden Mui 声乐与钢琴谱](https://holdenmui.com/files/scores/arrangements/anotherdayofsun.pdf)和 [Faber 合唱谱样张](https://faber-product-media.s3.amazonaws.com/fc7c0ae6-3a1b-4986-b9a4-d85e382714e6)。进阶版保留主题、切分节奏和升调，低音、和弦配置、舞段和过门经过重编。白键入门版沿用进阶版的分段，统一到 C 大调，保留开场节奏，简化旋律和低音。两版的练习进度分开保存，歌词按原曲的拍数定位。
 - **巴拉莱卡**　门尼词曲及原唱。[原曲](https://www.youtube.com/watch?v=fh0Dpb4c_xQ) · [濮宇弹唱谱](https://www.qupu100.com/jitapudq/19346.html) · [Sunnic 分谱](https://musescore.com/user/72934324/scores/32151089)。初学版简化了节奏和装饰音。
 - **声音与排版**　钢琴采样来自 Alexander Holm 的 [Salamander Grand Piano v3](https://sfzinstruments.github.io/pianos/salamander/)，经 Tone.js 分发，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用。练习音频经过裁剪、移调和混音。双手五线谱由 Verovio 排版。采样许可仅适用于采样，歌曲及参考谱的权利归各自权利人。

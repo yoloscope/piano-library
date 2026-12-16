@@ -30,13 +30,19 @@ function sizeCanvas(){
 }
 let keyViewport;
 function visibleKeys(W){
- const name=[left,right,hand,W<950].join('/');
+ const name=[left,right,hand,W<950,W<700].join('/');
  if(keyViewport?.name===name)return keyViewport;
  const used=new Set(events.filter(e=>e.q>=left&&e.q<right&&allow(e)).flatMap(e=>e.notes));
  if(!used.size)for(const e of events)for(const n of e.notes)used.add(n);
  let low=Math.min(...used),high=Math.max(...used);
  const mid=(low+high)/2,span=Math.max(18,high-low+4);
- if(!doubleTime&&W>=950){low=48;high=79}
+ // Use a stable middle C when moving between the hand drills. The first
+ // measure on phones can use the smaller keyboard from the printed guide.
+ if(score.meta?.keyboard){
+   [low,high]=score.meta.keyboard;
+   if(W<700&&left===0&&right===METER&&Math.max(...used)<=76)high=76;
+ }
+ else if(!doubleTime&&W>=950){low=48;high=79}
  else{low=Math.max(21,Math.floor(mid-span/2));high=Math.min(108,Math.ceil(mid+span/2))}
  while(black(low))low--;
  while(black(high))high++;
@@ -142,7 +148,7 @@ function fallingTile(x,delta,u,geo,e,i,labels){
     textAt((a+b)/2,cy-.15,label(m,barOf(e.q)),Math.min(17,h*.72,w*.304),fg,700,b-a);
  }else if(w>=21&&h>=26){
     textAt(x,y-h+7.6,String(f),12,fg,700);textAt(x,y-7,label(m,barOf(e.q)),Math.min(12,w*.39),fg,650,w-1);
- }else if(w>=30&&h>=9.7){
+ }else if(w>=27&&h>=9.7){
     textAt(x,cy-.05,f+' '+label(m,barOf(e.q)),Math.min(h*.9,12.5),fg,720,w-2);
  }else if(h<9.7&&short&&delta>=0&&w>=23&&unit>=10.2&&!doubleTime){
     // Keep both finger numbers inside a pair of distant eighth notes.
@@ -166,7 +172,7 @@ function drawKeyboard(q,count){
  const {keys,used}=visibleKeys(W);
  const geo=rollGeometry(W,H,+$('lookahead').value);
  const {gutter,keyH,hit,unit,horizon,auto}=geo;
- write('autoBars','自动 · '+auto+' 小节');
+ write('autoBars',W<530?'预看 '+auto:'自动 · '+auto+' 小节');
  const u=(W-gutter)/keys.length,blackW=u*.59,bh=keyH*.54;
  const centers={};
  keys.forEach((m,k)=>{centers[m]=gutter+u*(k+.5);if(black(m+1)&&k+1<keys.length)centers[m+1]=gutter+u*(k+1)});

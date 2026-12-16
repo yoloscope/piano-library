@@ -7,6 +7,8 @@ const position=s=>{
  return p&&Number.isInteger(p.bar)&&p.bar>=1&&p.bar<=s.length?p:null;
 };
 const ordered=()=>songs.slice().sort((a,b)=>(position(b)?.updated||0)-(position(a)?.updated||0));
+const edition=s=>songs.some(other=>other!==s&&other.title===s.title&&other.artist===s.artist)?s.edition||s.level+'版':'';
+const titleWithEdition=s=>[s.title,edition(s)].filter(Boolean).join(' · ');
 const favorites=new Set(read('favorites',[]));
 let song=ordered()[0],listening=null,onlyHearts=false;
 const audio=$('audio'),dock=document.querySelector('.dock');
@@ -36,7 +38,7 @@ function sync(){
     const s=songs.find(v=>v.id===btn.dataset.id),on=hasAudio(s);
     btn.classList.toggle('playing',on);
     btn.innerHTML=icon(on?'pause':'play');
-    btn.setAttribute('aria-label',(on?'暂停试听 ':'试听 ')+s.title);
+    btn.setAttribute('aria-label',(on?'暂停试听 ':'试听 ')+titleWithEdition(s));
  });
 }
 function filterKey(x){return x.normalize('NFKC').toLowerCase().replace(/[. ·&’'_-]/g,'')}
@@ -45,7 +47,7 @@ function show(){
  const rows=songs.filter(s=>(!onlyHearts||favorites.has(s.id))&&filterKey([s.title,s.subtitle,s.artist,s.search,s.type,s.key,s.level].join(' ')).includes(term));
  $('items').replaceChildren();
  $('heading').textContent=term?'搜索结果':onlyHearts?'我的收藏':'全部曲谱';
- $('count').textContent=rows.length+' 首';
+ $('count').textContent=rows.length+' 份';
  $('favorites').setAttribute('aria-pressed',onlyHearts);
  $('empty').hidden=!!rows.length;
  $('empty').querySelector('p').textContent=term?'没有找到匹配的曲谱。':'点曲目旁边的爱心即可收藏。';
@@ -58,20 +60,20 @@ function show(){
    const part=sel=>row.querySelector(sel);
    part('.art').dataset.id=s.id;part('.art').onclick=()=>play(s);
    part('strong').textContent=s.title;
-   part('small').textContent=s.artist+' · '+s.type+(p?' · 第 '+p.bar+' 小节':'');
+   part('small').textContent=[edition(s)||s.artist,s.type,p?'第 '+p.bar+' 小节':''].filter(Boolean).join(' · ');
    part('.genre').textContent=s.level;
    part('.tone').textContent=s.shortKey;
    part('.tempo').textContent=s.tempoText+' BPM';
    part('.length').textContent=s.length+' 小节';
    part('.details').href=part('.enter').href=link(s);
-   part('.enter').setAttribute('aria-label','跟弹 '+s.title);
+   part('.enter').setAttribute('aria-label','跟弹 '+titleWithEdition(s));
    part('.pdf').href=s.id+'.pdf';
    part('.pdf').target='_blank';part('.pdf').rel='noopener';
-   part('.pdf').setAttribute('aria-label','打开 '+s.title+' 琴谱');
+   part('.pdf').setAttribute('aria-label','打开 '+titleWithEdition(s)+' 琴谱');
    const heart=part('.like');
    function updateHeart(){
      heart.setAttribute('aria-pressed',favorites.has(s.id));
-     heart.setAttribute('aria-label',(favorites.has(s.id)?'取消收藏 ':'收藏 ')+s.title);
+     heart.setAttribute('aria-label',(favorites.has(s.id)?'取消收藏 ':'收藏 ')+titleWithEdition(s));
      heart.title=heart.getAttribute('aria-label');
    }
    updateHeart();
@@ -95,6 +97,7 @@ function play(s){
  if(s!==listening){
     audio.pause();listening=s;audio.src=s.audio;
     dock.querySelector('strong').textContent=s.title;
+    dock.querySelector('small').textContent=[edition(s),'钢琴示范'].filter(Boolean).join(' · ');
     $('current').textContent='0:00';$('duration').textContent='–:––';$('progress').value=0;
  }
  dock.hidden=false;

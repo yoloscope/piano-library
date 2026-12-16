@@ -51,6 +51,39 @@ def check_exports(data):
     if slug=='another-day-of-sun':
         assert data['keys']==[[1,-3],[93,4]] and data['spellings']['92']['68']=='G♯4'
         assert len(data['sections'])==17 and len(measures)==118
+    if slug=='another-day-of-sun-easy':
+        check_beginner(data)
+
+def check_beginner(data):
+    meta=data['meta']
+    assert len(data['staff']['bars'])==118 and len(data['sections'])==17
+    assert data['keys']==[[1,0]] and data['tempo']==[[0,96]]
+    assert meta['lyrics']['referenceBpm']==126 and meta['slow']==48
+    assert meta['hand']=='R' and meta['starter']==[1,1]
+    assert all(1<=a<=b<=118 and h in 'RLB' and title and tip
+               for a,b,h,title,tip in meta['steps'])
+    low,high=meta['keyboard']
+    bass=[[] for _ in range(118)]
+    first=[]
+    last={}
+    for q,d,_,side,notes,fingers,*_ in data['notes']:
+        assert len(notes)==len(fingers)==1
+        pitch=notes[0]
+        assert low<=pitch<=high and pitch%12 in (0,2,4,5,7,9,11)
+        if side in last:
+            at,prev=last[side]
+            # No leaps wider than a minor sixth or fast jumps beyond a fifth.
+            assert abs(pitch-prev)<=(7 if q-at<.5 else 8), (side,q,pitch,prev)
+        last[side]=(q,pitch)
+        if side=='L':
+            assert q%4 in (0,2) and d==2
+            bass[int(q//4)].append(pitch)
+        elif q<4:
+            first.append((q*4,pitch,fingers[0]))
+    assert max(map(len,bass))==2 and bass[:4]==[[53],[55],[57],[52]]
+    assert first==list(zip([0,2,4,6,7,9,10,12,14],
+                            [65,69,72,72,65,65,69,72,72], [1,3,5,5,1,1,3,5,5]))
+    assert last=={'R':(470,72),'L':(470,48)}
 
 def check(item):
     slug=item['id']

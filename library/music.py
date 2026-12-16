@@ -16,6 +16,10 @@ def tag(el,name,value=None,**attrs):
     return child
 
 def systems_for(piece):
+    if hasattr(piece, 'system_starts'):
+        cuts = [*piece.system_starts, piece.length + 1]
+        assert cuts[0] == 1 and all(a < b for a,b in zip(cuts,cuts[1:]))
+        return [(a,b-1) for a,b in zip(cuts,cuts[1:])]
     systems = []
     start = 1
     while start <= piece.length:
@@ -84,7 +88,7 @@ def harmonies(m,entries):
             match=re.fullmatch('([A-G][♭♯]?)(.*)',name)
             root_note(h,match[1],'root')
             suffix=match[2]
-            kind={'':'major','maj7':'major-seventh','7':'dominant','m7':'minor-seventh',
+            kind={'':'major','m':'minor','maj7':'major-seventh','7':'dominant','m7':'minor-seventh',
                   'm9':'minor-ninth','13':'dominant-13th','7♭9':'dominant','6':'major-sixth'}[suffix]
             tag(h,'kind',kind,text=suffix)
             if suffix=='7♭9':
@@ -100,7 +104,7 @@ def xml(piece, meta, printout=False):
     root=ET.Element('score-partwise',version='4.0')
     if not printout:
         tag(tag(root,'work'),'work-title',meta['title'])
-        tag(root,'movement-title',meta['title']+' · '+meta['type'])
+        tag(root,'movement-title',meta['title']+' · '+meta.get('edition',meta['type']))
         ident=tag(root,'identification')
         tag(ident,'creator',meta['artist'],type='composer')
         tag(ident,'creator',meta['lyricists'],type='lyricist')

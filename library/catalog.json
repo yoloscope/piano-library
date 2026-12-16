@@ -1,5 +1,182 @@
 [
   {
+    "id": "another-day-of-sun-easy",
+    "source": "another_day_of_sun_easy",
+    "title": "Another Day of Sun",
+    "artist": "Justin Hurwitz",
+    "lyricists": "Benj Pasek、Justin Paul",
+    "subtitle": "爱乐之城 · 白键入门版",
+    "type": "钢琴独奏",
+    "level": "入门",
+    "cover": "sun",
+    "key": "C 大调 · 全曲白键",
+    "shortKey": "C 大调",
+    "search": "la la land 啦啦烂 爱乐之城 又是阳光灿烂的一天 太阳 新的一天 电影原声 La La Land Cast 初学 新手 入门 白键 简单 简易 C调 拜厄 初级",
+    "intro": "全曲用白键。右手弹旋律，左手每小节最多弹两次。",
+    "starter": [
+      1,
+      1
+    ],
+    "hand": "R",
+    "slow": 48,
+    "speeds": [
+      32,
+      36,
+      40,
+      44,
+      48,
+      52,
+      56,
+      60,
+      64,
+      68,
+      72,
+      76,
+      80,
+      84,
+      88,
+      92
+    ],
+    "presets": [
+      [
+        1,
+        2,
+        "开头两小节"
+      ],
+      [
+        3,
+        4,
+        "手位往回移"
+      ],
+      [
+        9,
+        10,
+        "第一句主歌"
+      ],
+      [
+        25,
+        26,
+        "练重复音"
+      ],
+      [
+        33,
+        34,
+        "副歌起句"
+      ],
+      [
+        37,
+        38,
+        "一问一答"
+      ],
+      [
+        92,
+        94,
+        "接最后合唱"
+      ]
+    ],
+    "introText": "右手依次弹 F4、A4、C5，用拇指、中指、小指。",
+    "hint": "先把第 1 小节弹稳三次，再选双手。左手中指只在第 1 拍按 F3，保持两拍。",
+    "credits": "《爱乐之城》开场曲。入门版全曲用 C 大调，保留 118 小节的结构，简化了旋律、节奏与伴奏。指法可按手型调整。",
+    "links": [
+      [
+        "原声专辑",
+        "https://music.apple.com/us/album/la-la-land-original-motion-picture-soundtrack/1440863506"
+      ],
+      [
+        "原版钢琴谱信息",
+        "https://www.musicnotes.com/sheetmusic/la-la-land/another-day-of-sun/MN0173396"
+      ],
+      [
+        "Holden Mui 声乐谱",
+        "https://holdenmui.com/files/scores/arrangements/anotherdayofsun.pdf"
+      ],
+      [
+        "Faber 合唱谱样张",
+        "https://faber-product-media.s3.amazonaws.com/fc7c0ae6-3a1b-4986-b9a4-d85e382714e6"
+      ]
+    ],
+    "lyrics": {
+      "artist": "La La Land Cast",
+      "title": "Another Day of Sun",
+      "ids": [
+        1869834,
+        2214435,
+        7671918
+      ],
+      "duration": 228,
+      "first": 7.95,
+      "minLines": 57,
+      "offset": 0.86,
+      "interludes": [
+        [
+          0,
+          15,
+          "钢琴引子"
+        ],
+        [
+          288,
+          350,
+          "器乐舞段"
+        ],
+        [
+          430,
+          464,
+          "器乐尾奏"
+        ],
+        [
+          470,
+          472,
+          "收尾"
+        ]
+      ],
+      "referenceBpm": 126
+    },
+    "pdf": "Another Day of Sun-白键入门版.pdf",
+    "audio": "another-day-of-sun-easy.mp3",
+    "steps": [
+      [
+        1,
+        1,
+        "R",
+        "右手",
+        "拇指弹 F4，中指弹 A4，小指弹 C5。"
+      ],
+      [
+        1,
+        1,
+        "L",
+        "左手",
+        "左手中指弹 F3，按住两拍，松开两拍。"
+      ],
+      [
+        1,
+        1,
+        "B",
+        "合手",
+        "两手一起开始。左手按两拍，右手照常弹。"
+      ],
+      [
+        1,
+        2,
+        "B",
+        "两小节",
+        "第 2 小节右手向右挪一格，左手食指弹 G3。"
+      ],
+      [
+        1,
+        4,
+        "B",
+        "四小节",
+        "左手每小节弹一次，依次是 F3、G3、A3、E3。"
+      ]
+    ],
+    "edition": "白键入门版",
+    "keyboard": [
+      48,
+      81
+    ]
+  },
+  {
     "id": "another-day-of-sun",
     "source": "another_day_of_sun",
     "title": "Another Day of Sun",
