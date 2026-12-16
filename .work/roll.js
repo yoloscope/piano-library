@@ -28,7 +28,21 @@ function sizeCanvas(){
  ctx.setTransform(w/Math.max(1,pngW),0,0,h/Math.max(1,pngH),0,0);
  redraw();
 }
-const whites=Array.from({length:32},(_,i)=>48+i).filter(n=>!black(n));
+let keyViewport;
+function visibleKeys(W){
+ const name=[left,right,hand,W<950].join('/');
+ if(keyViewport?.name===name)return keyViewport;
+ const used=new Set(events.filter(e=>e.q>=left&&e.q<right&&allow(e)).flatMap(e=>e.notes));
+ if(!used.size)for(const e of events)for(const n of e.notes)used.add(n);
+ let low=Math.min(...used),high=Math.max(...used);
+ const mid=(low+high)/2,span=Math.max(18,high-low+4);
+ if(!doubleTime&&W>=950){low=48;high=79}
+ else{low=Math.max(21,Math.floor(mid-span/2));high=Math.min(108,Math.ceil(mid+span/2))}
+ while(black(low))low--;
+ while(black(high))high++;
+ const keys=Array.from({length:high-low+1},(_,i)=>low+i).filter(n=>!black(n));
+ return keyViewport={name,keys,used};
+}
 const beamed=new Set();
 for(const [,upper,lower] of score.staff.bars)for(const [items,beams] of [upper,lower]){
  for(const [i] of beams)for(const j of [i,i+1])beamed.add(events[items[j][2]]);
@@ -38,14 +52,14 @@ function rollGeometry(W,H,manual){
  const gutter=Math.round(clamp(W*.053,30,54));
  const keyH=Math.round(Math.min(H*.44,Math.max(63,Math.min(H*.335,clamp(W*.136,92,142)))));
  const hit=H-keyH;
- const auto=Math.max(1,Math.floor(hit/86));
+ const auto=Math.max(1,Math.floor(hit/(doubleTime?141:86)));
  const bars=manual||auto;
- const horizon=4*bars,unit=hit/horizon;
+ const horizon=METER*bars,unit=hit/horizon;
  // Preserve the exact time of every impact. On dense screens the last two
  // beats play at a constant, more generous scale. From beat 2 to beat 6
  // gradually transition to the overview, without a speed discontinuity.
  const minFar=Math.min(18,unit*.86);
- const near=horizon<8?unit:Math.max(unit,Math.min(34,unit*2.8,unit+(unit-minFar)*(horizon-4)/4));
+ const near=horizon<8?unit:Math.max(unit,Math.min(doubleTime?56:34,unit*2.8,unit+(unit-minFar)*(horizon-4)/4));
  const far=(hit-4*near)/Math.max(1,horizon-4);
  const distance=t=>horizon<8||t<=2?t*near:t>=6?hit-(horizon-t)*far:t*near-(near-far)*(t-2)*(t-2)/8;
  return {gutter,keyH,hit,auto,bars,horizon,unit,distance};
@@ -58,7 +72,7 @@ function repeats(q,horizon,l,h,loop){
 function inView(q,horizon,l,h,loop,from){
  const sequence=[];
  for(const shift of repeats(q,horizon,l,h,loop)){
-   const start=Math.max(shift?l:from,l,q-shift-2.2),stop=Math.min(h,q+horizon-shift);
+   const start=Math.max(shift?l:from,l,q-shift-widest),stop=Math.min(h,q+horizon-shift);
    for(const e of events){
      if(e.q>=stop)break;
      if(e.q<start||!allow(e)||e.q+shift+e.r<=q+.000001)continue;
@@ -80,9 +94,9 @@ function drawRules(q,geo,W,loop,count){
  for(let t=Math.ceil(q-.000001);t<=q+horizon;t++){
    if(t<pre&&!count)continue;
    if(t>right&&!loop)break;
-   const down=t%4===0,y=hit-distance(t-q),repeat=t>=right&&(t-left)%span===0&&loop;
+   const down=t%METER===0,y=hit-distance(t-q),repeat=t>=right&&(t-left)%span===0&&loop;
    const unit=distance(t-q+1)-distance(t-q);
-   const b=1+Math.floor((t>=right&&loop?left+(t-left)%span:t)/4);
+   const b=1+Math.floor((t>=right&&loop?left+(t-left)%span:t)/METER);
    guide(y,down,repeat);
    if(t<pre){
      if(unit>=13&&y>12)textAt(gutter*.5,y-Math.min(unit/2,13),String(Math.ceil(pre-t)),11,'#adc9e5',650);
@@ -103,14 +117,14 @@ function drawRules(q,geo,W,loop,count){
  if(!loop&&q<right&&q+horizon>right){
    const y=hit-distance(right-q);
    ctx.fillStyle='#0816278a';ctx.fillRect(gutter,0,W-gutter,y);
-   if(y>23)textAt((W+gutter)/2,y-14,right===436?'全曲结束':'本段结束',12,'#91abc5',500);
+   if(y>23)textAt((W+gutter)/2,y-14,right===TOTAL?'全曲结束':'本段结束',12,'#91abc5',500);
  }
 }
 function fallingTile(x,delta,u,geo,e,i,labels){
  const {distance,hit}=geo,base=distance(Math.max(0,delta));
  const y=hit-base,remain=clamp(1+delta/e.r,0,1);
  const m=e.notes[i],f=e.fingers[i],fg=ink[e.side],c=colors[e.side],isB=black(m);
- const w=u*(isB?.82:.876);
+ const w=u*(isB?.64:.79);
  // A note meets the key at its exact onset. Short strokes have a label area;
  // their sounding time and the keyboard lights always use the score release.
  const short=e.d<.75,span=t=>distance(Math.max(delta,0)+t)-base;
@@ -121,19 +135,19 @@ function fallingTile(x,delta,u,geo,e,i,labels){
  roundBox(x-w/2,y-h,w,h,Math.min(6,w*.17,h*.26),c);
  if(h<4.6||w<9)return;
  const cy=y-Math.min(h/2,15);
- if(w>=30&&h>=12.8){
+ if(w>=32&&h>=12.8){
     const r=Math.min(10,h*.399,w*.173),cx=x-w/2+r+Math.min(w*.073,3);
     disc(cx,cy,r,fg);textAt(cx,cy-.2,String(f),Math.min(15,r*1.57),'white',700);
     const a=cx+r+1.55,b=x+w/2-1.8;
-    textAt((a+b)/2,cy-.15,label(m),Math.min(17,h*.72,w*.304),fg,700,b-a);
+    textAt((a+b)/2,cy-.15,label(m,barOf(e.q)),Math.min(17,h*.72,w*.304),fg,700,b-a);
  }else if(w>=21&&h>=26){
-    textAt(x,y-h+7.6,String(f),12,fg,700);textAt(x,y-7,label(m),Math.min(12,w*.39),fg,650,w-1);
+    textAt(x,y-h+7.6,String(f),12,fg,700);textAt(x,y-7,label(m,barOf(e.q)),Math.min(12,w*.39),fg,650,w-1);
  }else if(w>=30&&h>=9.7){
-    textAt(x,cy-.05,f+' '+label(m),Math.min(h*.9,12.5),fg,720,w-2);
- }else if(h<9.7&&short&&delta>=0&&w>=23&&unit>=10.2){
+    textAt(x,cy-.05,f+' '+label(m,barOf(e.q)),Math.min(h*.9,12.5),fg,720,w-2);
+ }else if(h<9.7&&short&&delta>=0&&w>=23&&unit>=10.2&&!doubleTime){
     // Keep both finger numbers inside a pair of distant eighth notes.
     // Draw them after the bars so the adjacent stroke cannot hide a digit.
-    const second=e.q%1!==0,paired=beamed.has(e);
+    const second=e.q%1!==0,paired=!doubleTime&&beamed.has(e);
     const r=clamp(unit*.423,4.7,6);
     let cx=x,my=cy;
     if(paired){
@@ -143,15 +157,13 @@ function fallingTile(x,delta,u,geo,e,i,labels){
     }
     labels.push([cx,my,r,fg,f]);
  }else{
-    if(h>=7)textAt(x,cy-.1,String(f),Math.min(15,h*.9,w*.78),fg,700);
+    if(h>=6.1)textAt(x,cy-.1,String(f),Math.min(15,h*.99,w*.78),fg,700);
  }
 }
 function drawKeyboard(q,count){
  const W=pngW,H=pngH;
  if(W<10||H<10)return;
- const upperOnly=hand==='R'||(!events.some(e=>e.side==='L'&&e.q>=left&&e.q<right)&&hand!=='L');
- const onlyLow=hand==='L'&&W<900;
- const keys=whites.filter(m=>upperOnly&&W<950?m>=60:onlyLow?m<=64:true);
+ const {keys,used}=visibleKeys(W);
  const geo=rollGeometry(W,H,+$('lookahead').value);
  const {gutter,keyH,hit,unit,horizon,auto}=geo;
  write('autoBars','自动 · '+auto+' 小节');
@@ -185,9 +197,9 @@ function drawKeyboard(q,count){
  ctx.restore();
  ctx.fillStyle='#6e95b7';ctx.fillRect(0,hit-1.89,W,1.89);
  ctx.fillStyle='#122740';ctx.fillRect(0,hit,gutter,keyH);
- const atBar=clamp(1+Math.floor((count?origin:q)/4),left/4+1,right/4);
+ const atBar=clamp(1+Math.floor((count?origin:q)/METER),left/METER+1,right/METER);
  textAt(gutter/2,hit+keyH*.35,count?'预备':'小节',clamp(gutter*.28,10,13),'#a4c0de',550,gutter-3);
- textAt(gutter/2,hit+keyH*.59,count?String(clamp(Math.ceil(origin-q),1,4)):String(atBar),clamp(keyH*.18,13,21),'#f1f7ff',700,gutter-5);
+ textAt(gutter/2,hit+keyH*.59,count?String(clamp(Math.ceil(origin-q),1,METER)):String(atBar),clamp(keyH*.18,13,21),'#f1f7ff',700,gutter-5);
  for(const m of [...keys,...Object.keys(centers).map(Number).filter(black)]){
    const isB=black(m),x=centers[m],pressed=lit.get(m);
    const w=isB?blackW:u-Math.max(1.6,u*.033),h=isB?bh:keyH-2;
@@ -200,19 +212,19 @@ function drawKeyboard(q,count){
      ctx.lineWidth=1;ctx.strokeStyle='#39516d';ctx.strokeRect(x-w/2+1,hit+2,w-2,h-8);
    }
    if(pressed){
-     const radius=Math.min(h*(isB?.19:.106),w*.36,14);
-     const cy=hit+h*(isB?.28:.66);
+     const radius=Math.min(h*(isB?.21:.117),w*.405,14);
+     const cy=hit+h*(isB?.28:.65);
      disc(x,cy,radius,fg);textAt(x,cy-.1,String(pressed.f),radius*1.55,'white',700);
      ctx.fillStyle=colors[pressed.side];ctx.fillRect(x-w/2,hit-3,w,5);
    }
    if(!isB){
      const font=Math.min(18,w*.51,h*.154);
      textAt(x,hit+h*.843,label(m),font,fg,m===60||pressed?700:600,w-1.3);
-     if(m===60&&w>=24)textAt(x,hit+h*.66,'中央',Math.min(13,w*.405,h*.15), '#124d73',650,w-1);
-     if(m===60&&w<24)disc(x,hit+h*.66,2.6,'#19689a');
-   }else if(m===68){
-      if(w>18)textAt(x,hit+h*.69,'G#4',Math.min(15,w*.41,h*.25),fg,700,w-1.5);
-      else textAt(x,hit+h*.675,'#',Math.min(12,w*.86),fg,700);
+     if(m===60&&!pressed&&w>=24)textAt(x,hit+h*.66,'中央',Math.min(13,w*.405,h*.15), '#124d73',650,w-1);
+     if(m===60&&!pressed&&w<24)disc(x,hit+h*.66,2.6,'#19689a');
+   }else if(used.has(m)){
+      if(w>18)textAt(x,hit+h*.69,label(m),Math.min(15,w*.41,h*.25),fg,700,w-1.5);
+      else textAt(x,hit+h*.675,label(m).slice(0,2),Math.min(12,w*.6),fg,700);
    }
  }
  const desc=triggered.join('，')||'等待下一组音';

@@ -1,0 +1,215 @@
+[
+  {
+    "id": "another-day-of-sun",
+    "source": "another_day_of_sun",
+    "title": "Another Day of Sun",
+    "artist": "Justin Hurwitz",
+    "lyricists": "Benj Pasek、Justin Paul",
+    "subtitle": "爱乐之城 · La La Land",
+    "type": "钢琴独奏",
+    "level": "进阶",
+    "cover": "sun",
+    "key": "E♭ 大调 → E 大调",
+    "shortKey": "E♭ → E",
+    "search": "la la land 啦啦烂 爱乐之城 又是阳光灿烂的一天 太阳 新的一天 电影原声 La La Land Cast",
+    "intro": "旋律交给右手，左手走低音。先练前两小节，再把八度和转调分开练。",
+    "starter": [
+      1,
+      2
+    ],
+    "hand": "R",
+    "slow": 54,
+    "speeds": [
+      36,
+      42,
+      48,
+      54,
+      60,
+      63,
+      72,
+      84,
+      96,
+      108,
+      116,
+      120
+    ],
+    "presets": [
+      [
+        1,
+        4,
+        "引子合手"
+      ],
+      [
+        8,
+        10,
+        "接入主歌"
+      ],
+      [
+        33,
+        34,
+        "副歌起句"
+      ],
+      [
+        73,
+        74,
+        "舞段开头"
+      ],
+      [
+        92,
+        94,
+        "转调衔接"
+      ],
+      [
+        117,
+        118,
+        "最后收音"
+      ]
+    ],
+    "introText": "右手从中央 C 左边的 A♭3 开始。拇指、中指、小指依次弹 A♭3、C4、E♭4。",
+    "hint": "先选 54 拍、只练右手。第 3 拍先停四分之一拍，右手再接两个音。稳定后换左手，最后选双手。转调从第 92 小节开始连着练。",
+    "credits": "《爱乐之城》开场曲　作曲 Justin Hurwitz　作词 Benj Pasek、Justin Paul。本站为双手钢琴练习编曲，保留主题、切分与升调，低音、和声配置、舞段和过门经过重编。指法供参考，按手型调整。",
+    "links": [
+      [
+        "原声专辑",
+        "https://music.apple.com/us/album/la-la-land-original-motion-picture-soundtrack/1440863506"
+      ],
+      [
+        "原版钢琴谱信息",
+        "https://www.musicnotes.com/sheetmusic/la-la-land/another-day-of-sun/MN0173396"
+      ],
+      [
+        "Holden Mui 声乐谱",
+        "https://holdenmui.com/files/scores/arrangements/anotherdayofsun.pdf"
+      ],
+      [
+        "Faber 合唱谱样张",
+        "https://faber-product-media.s3.amazonaws.com/fc7c0ae6-3a1b-4986-b9a4-d85e382714e6"
+      ]
+    ],
+    "lyrics": {
+      "artist": "La La Land Cast",
+      "title": "Another Day of Sun",
+      "ids": [
+        1869834,
+        2214435,
+        7671918
+      ],
+      "duration": 228,
+      "first": 7.95,
+      "minLines": 57,
+      "offset": 0.86,
+      "interludes": [
+        [
+          0,
+          15,
+          "钢琴引子"
+        ],
+        [
+          288,
+          350,
+          "器乐舞段"
+        ],
+        [
+          430,
+          464,
+          "器乐尾奏"
+        ],
+        [
+          470,
+          472,
+          "收尾"
+        ]
+      ]
+    },
+    "pdf": "Another Day of Sun-钢琴独奏跟弹谱.pdf",
+    "audio": "another-day-of-sun.mp3"
+  },
+  {
+    "id": "balalaika",
+    "source": "piece",
+    "title": "巴拉莱卡",
+    "artist": "门尼",
+    "subtitle": "门尼",
+    "type": "弹唱伴奏",
+    "level": "入门",
+    "cover": "snow",
+    "key": "A 小调",
+    "shortKey": "Am",
+    "search": "balalaika menni 门尼 巴拉莱卡 巴拉来卡 弹唱 中文",
+    "intro": "右手弹和弦，左手加低音。先用第 9 到 12 小节练熟两个手位。",
+    "starter": [
+      9,
+      12
+    ],
+    "hand": "B",
+    "slow": 60,
+    "speeds": [
+      36,
+      45,
+      54,
+      60,
+      72,
+      85,
+      100,
+      110
+    ],
+    "presets": [
+      [
+        13,
+        16,
+        "换手"
+      ],
+      [
+        16,
+        18,
+        "左手加入"
+      ],
+      [
+        31,
+        32,
+        "黑键换指"
+      ],
+      [
+        57,
+        60,
+        "副歌拆拍"
+      ]
+    ],
+    "introText": "右手拇指、中指和小指对准 A4、C5 和 E5，三指同时轻弹。",
+    "hint": "如果这一段左手全休，可以从第 16 小节开始练左手。",
+    "credits": "词曲及原唱　门尼。本站为钢琴弹唱简编，主旋律留给自己唱。",
+    "links": [
+      [
+        "原曲",
+        "https://www.youtube.com/watch?v=fh0Dpb4c_xQ"
+      ],
+      [
+        "濮宇弹唱谱",
+        "https://www.qupu100.com/jitapudq/19346.html"
+      ],
+      [
+        "Sunnic 分谱",
+        "https://musescore.com/user/72934324/scores/32151089"
+      ],
+      [
+        "和弦小课",
+        "https://github.com/zhaohe33/balalaika-piano/releases/download/v1.0.0/balalaika-chords.pdf"
+      ]
+    ],
+    "lyrics": {
+      "artist": "门尼",
+      "title": "巴拉莱卡",
+      "ids": [
+        34391114,
+        38327839
+      ],
+      "duration": 225,
+      "first": 17.04,
+      "minLines": 75,
+      "offset": 0.94,
+      "ballad": true
+    },
+    "pdf": "巴拉莱卡-钢琴跟弹谱.pdf",
+    "audio": "balalaika.mp3"
+  }
+]

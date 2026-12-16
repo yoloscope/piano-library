@@ -4,29 +4,33 @@ const sheet=$('sheet'),targets=$('targets'),staffCursor=$('staffCursor');
 let staffW=0,staffH=0,staffPage=null,selectedMeasure=null,activeGlyphs=[];
 function staffLayout(w,h,bar,firstBar,lastBar){
  const cap=clamp(h*.148,17,24);
- const sp=Math.min((h-cap)/15.9,Math.max(6.5,w/42));
- const top=cap+1.88*sp,edge=clamp(sp,5,14),brace=edge+sp*1.6;
- const start=brace+sp*6.6,space=w-start-edge;
- const count=clamp(Math.floor(space/Math.max(w<550?134:148,sp*17.2)),1,Math.min(8,lastBar-firstBar+1));
- // Turn with one common measure. The last measure of a page becomes the first on the next.
+ const dense=!!score.staff.signs,signature=keyAt(bar);
+ const reg=score.keys.filter(a=>a[0]<=bar).pop(),end=score.keys.find(a=>a[0]>bar);
+ firstBar=Math.max(firstBar,reg[0]);lastBar=Math.min(lastBar,end?end[0]-1:LENGTH);
+ const gap=dense?9:8;
+ const sp=Math.min((h-cap)/(dense?19.6:15.9),Math.max(6.1,w/42));
+ const top=cap+(dense?3.77:1.88)*sp,edge=clamp(sp,5,14),brace=edge+sp*1.6;
+ const start=brace+sp*(6.6+Math.abs(signature)),space=w-start-edge;
+ const minWidth=dense?Math.max(222,sp*32):Math.max(w<550?134:148,sp*17.2);
+ const count=clamp(Math.floor(space/minWidth),1,Math.min(8,lastBar-firstBar+1));
  const step=Math.max(1,count-1);
  const first=Math.min(lastBar-count+1,firstBar+step*Math.floor((bar-firstBar)/step));
- const mw=space/count,pad=Math.min(mw*.16,sp*2.14);
- const unit=(mw-pad-sp*.3)/4;
+ const mw=space/count,pad=Math.min(mw*.16,sp*(dense?2.65:2.14));
+ const unit=(mw-pad-sp*(dense?1.52:.3))/METER;
  const xAt=(b,t)=>start+(b-first)*mw+pad+t*unit;
- return {w,h,first,count,sp,cap,top,edge,brace,start,mw,pad,unit,xAt};
+ return {w,h,first,count,signature,gap,sp,cap,top,edge,brace,start,mw,pad,unit,xAt};
 }
 const fmt=x=>Math.round(x*1000)/1000;
 const translate=(x,y)=>'translate('+fmt(x)+' '+fmt(y)+')';
 const xy=(x,y)=>fmt(x)+' '+fmt(y);
 function moveToMeasure(b){
- if(b<left/4+1||b>right/4)return;
+ if(b<left/METER+1||b>right/METER)return;
  const resume=playing;
- stop();position=(b-1)*4;origin=position;resting=false;first=true;
+ stop();position=(b-1)*METER;origin=position;resting=false;first=true;
  paintButton();redraw();if(resume)start(false);
 }
 function buildScore(view){
- const {w,h,first,count,sp,cap,top,edge,brace,start,mw,unit,xAt}=view;
+ const {w,h,first,count,gap,signature,sp,cap,top,edge,brace,start,mw,unit,xAt}=view;
  const k=sp/180;
  // Glyph origins/stem positions come from the engraved MusicXML score.
  const glyph=(id,x,y,s)=>'<use href="#svg'+id+'" transform="'+translate(x,y)+' scale('+s+' '+(-s)+')"/>';
@@ -35,20 +39,28 @@ function buildScore(view){
  const symbols=raw.forms.map((shape,i)=>{
    const body=shape.map(([type,x,y,t])=>{
      if(type==='|')return '<path d="M'+x+' '+y+'V'+t+'" stroke="currentColor" stroke-width="'+Math.max(18,Math.round(.93/k))+'"/>';
+     if(type==='_')return '<path d="M'+x+' '+y+'H'+t+'" stroke="currentColor" stroke-width="'+Math.max(22,Math.round(.92/k))+'"/>';
      if(type==='.')return '<circle cx="'+x+'" cy="'+y+'" r="'+t+'"/>';
      return glyph(type,x,y,.72);
    }).join('');
    return '<g id="form'+i+'">'+body+'</g>';
  }).join('');
  const lines=(x,end)=>'<path class="staffLines" stroke-width="'+fmt(clamp(sp*.108,.76,1.25))+'" d="'+
-     [0,1,2,3,4,8,9,10,11,12].map(t=>'M'+xy(x,top+t*sp)+'H'+fmt(end)).join('')+'"/>';
- const column=(x,weight=1.15)=>'<path class="barLine" stroke-width="'+weight+'" d="M'+xy(x,top)+'v'+fmt(12*sp)+'"/>';
+     [0,1,2,3,4,gap,gap+1,gap+2,gap+3,gap+4].map(t=>'M'+xy(x,top+t*sp)+'H'+fmt(end)).join('')+'"/>';
+ const column=(x,weight=1.15)=>'<path class="barLine" stroke-width="'+weight+'" d="M'+xy(x,top)+'v'+fmt((gap+4)*sp)+'"/>';
  const styleText='font-size="'+fmt(clamp(cap*.655,11,16))+'"';
  let out='<defs>'+common+symbols+'</defs>'+lines(brace,start)+column(brace,1.4);
- out+='<g fill="#ebf2fd"><path transform="'+translate(brace,top)+' scale('+k+')" stroke="#ebf2fd" stroke-width="17" stroke-linejoin="round" d="M-72 2142C-432 1602 18 1260 -252 1080C81 1260 -369 1602 -72 2142ZM-72 18C-369 558 81 900 -252 1080C18 900 -432 558 -72 18Z"/>';
+ out+='<g fill="#ebf2fd"><path transform="'+translate(brace,top)+' scale('+k+' '+(k*(gap+4)/12)+')" stroke="#ebf2fd" stroke-width="17" stroke-linejoin="round" d="M-72 2142C-432 1602 18 1260 -252 1080C81 1260 -369 1602 -72 2142ZM-72 18C-369 558 81 900 -252 1080C18 900 -432 558 -72 18Z"/>';
  out+=glyph('E050',brace+.43*sp,top+sp*3,.72*k);
- out+=glyph('E062',brace+.43*sp,top+sp*9,.72*k);
- for(const a of [1,3,9,11])out+=glyph('E084',brace+sp*4.14,top+sp*a,.72*k);
+ out+=glyph('E062',brace+.43*sp,top+sp*(gap+1),.72*k);
+ if(raw.signs)for(const side of ['R','L']){
+    for(const [g,x,y] of raw.signs[signature][side])out+=glyph(g,brace+x*k,top+y*k+(side==='R'?0:gap*sp),.72*k);
+ }
+ const timeX=brace+sp*(4.14+Math.abs(signature));
+ for(const base of [0,gap]){
+   out+=glyph('E08'+METER,timeX,top+sp*(base+1),.72*k);
+   out+=glyph('E084',timeX,top+sp*(base+3),.72*k);
+ }
  out+='</g>';
  const list=document.createDocumentFragment();
  for(let i=0;i<count;i++){
@@ -68,11 +80,11 @@ function buildScore(view){
      out+='<text class="chord" x="'+fmt(cx)+'" y="'+fmt(cap*.82)+'" '+styleText+'>'+ch+'</text>';
    }
    for(let handIdx=0;handIdx<2;handIdx++){
-     const side=COLORS[handIdx],y=top+handIdx*8*sp;
+     const side=COLORS[handIdx],y=top+handIdx*gap*sp;
      const [hits,beams]=entry[1+handIdx];
      out+='<g class="notes '+side+(hand!=='B'&&hand!==side?' disabled':'')+'">';
      for(const [t,d,id,form] of hits){
-       const px=id<0&&d===4?x+mw/2:xAt(b,t);
+       const px=id<0&&d===METER?x+mw/2:xAt(b,t);
        const attrs=id<0?'class="symbol rest"':'class="symbol" data-hit="'+id+'"';
        out+='<g '+attrs+' transform="'+translate(px,y)+' scale('+k+')"><use href="#form'+form+'"/></g>';
      }
@@ -84,8 +96,8 @@ function buildScore(view){
    }
    out+='</g>';
  }
- if(first+count-1===109)out+=column(w-edge-sp*.54,1.1);
- out+=column(w-edge,first+count-1===109?3.2:1.25);
+ if(first+count-1===LENGTH)out+=column(w-edge-sp*.54,1.1);
+ out+=column(w-edge,first+count-1===LENGTH?3.2:1.25);
  sheet.setAttribute('viewBox','0 0 '+w+' '+h);
  sheet.innerHTML=out;targets.replaceChildren(list);
  activeGlyphs=[];selectedMeasure=null;
@@ -94,7 +106,7 @@ function buildScore(view){
 }
 function drawStaff(bar,focus,count){
  if(staffW<50||staffH<50)return;
- const v=staffLayout(staffW,staffH,bar,left/4+1,right/4);
+ const v=staffLayout(staffW,staffH,bar,left/METER+1,right/METER);
  if(!staffPage||staffPage.w!==v.w||staffPage.h!==v.h||staffPage.first!==v.first||staffPage.count!==v.count||staffPage.hand!==hand)buildScore(v);
  if(selectedMeasure!==bar){
    if(selectedMeasure)$('bar'+selectedMeasure)?.classList.remove('current');
@@ -111,7 +123,7 @@ function drawStaff(bar,focus,count){
  for(const el of activeGlyphs)if(!lit.includes(el))el.classList.remove('sounding');
  for(const el of lit)if(!activeGlyphs.includes(el))el.classList.add('sounding');
  activeGlyphs=lit;
- const dx=v.xAt(bar,focus-(bar-1)*4)-v.sp*.91;
+ const dx=v.xAt(bar,focus-(bar-1)*METER)-v.sp*.91;
  staffCursor.hidden=resting||count;
  if(!staffCursor.hidden)staffCursor.style.transform='translateX('+fmt(dx)+'px)';
 }

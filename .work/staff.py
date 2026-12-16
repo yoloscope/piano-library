@@ -13,13 +13,10 @@ class PathPen(BasePen):
     def _endPath(self):pass
 def coords(s):
     return [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?',s)]
-def render_staff(c,ix,x,top,w,ht):
-    svg=ET.parse(TMP/f'staff{ix:02}.svg').getroot()
-    for e in svg.iter():e.tag=e.tag.split('}')[-1]
+def draw_system(c,svg,dx,dy,mul,ht):
+    """Place a Verovio system on a ReportLab canvas, without rasterization."""
     g=svg.find('.//g[@class="system"]')
     refs={'#'+el.get('id'):el for el in svg.find('defs').findall('g')}
-    # The music engraver uses 180 units per staff space. System origin is the left bar line.
-    mul=w/20680;dx=x+360*mul;dy=top+440*mul
     c.saveState()
     c.translate(dx,ht-dy);c.scale(mul,-mul)
     c.setFillColor(HexColor('#152431'));c.setStrokeColor(HexColor('#152431'))
@@ -56,6 +53,13 @@ def render_staff(c,ix,x,top,w,ht):
         else:raise RuntimeError(tag)
         if tf:c.restoreState()
     draw(g);c.restoreState()
+
+def render_staff(c,ix,x,top,w,ht):
+    svg=ET.parse(TMP/f'staff{ix:02}.svg').getroot()
+    for e in svg.iter():e.tag=e.tag.split('}')[-1]
+    g=svg.find('.//g[@class="system"]')
+    mul=w/20680;dx=x+360*mul;dy=top+440*mul
+    draw_system(c,svg,dx,dy,mul,ht)
     bars=[]
     total=0
     for b,m in enumerate(g.findall('g[@class="measure"]'),SYSTEMS[ix][0]):
