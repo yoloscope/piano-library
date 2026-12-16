@@ -11,4 +11,6 @@
 *.pdf binary
 *.musicxml text eol=crlf
 /*.html -text -diff
+/docs/index.html -text -diff
+/docs/*.png binary
 /.work/practice.html text eol=lf
