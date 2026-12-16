@@ -82,6 +82,9 @@ dialog h2{font-size:20px}
 dialog img{margin:12px auto;max-width:100%;height:auto}
 dialog p{font-size:14px;color:var(--muted)}
 #hideQR{position:absolute;right:6px;top:6px}
+.studio-link,.save-qr{min-height:44px;margin-top:16px;font-size:14px;font-weight:600;color:#49605b}
+.studio-link svg{transform:rotate(180deg);width:15px}
+.studio-link:hover,.save-qr:hover{color:#9a4f29;text-decoration:underline;text-underline-offset:4px}
 @media(hover:hover){#practice:hover{background:#334744}.qr:hover,.enter:hover,.pdf:hover,.details:hover,#listen:hover{color:#9a4f29}.like:hover{color:var(--heart)}#switch button:hover,#stop:hover,#hideQR:hover{background:#132b2910}.art:hover:after{background:#101f215a}.track:hover{background:#ecebe54a}}
 @media(max-width:1020px){
  .wrap{width:92%}

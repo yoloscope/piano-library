@@ -480,7 +480,7 @@ $('resetStart').onclick=()=>{
 };
 window.addEventListener('pagehide',()=>{stop();savePractice()});
 $('library').addEventListener('click',()=>{stop();savePractice()});
-if(location.protocol==='file:'&&!location.pathname.endsWith('/docs/'+meta.id+'.html'))$('library').href='https://zhaohe33.github.io/balalaika-piano/';
+if(location.protocol==='file:'&&!location.pathname.endsWith('/docs/'+meta.id+'.html'))$('library').href='{{SITE_URL}}';
 function showVocal(q,b,time){
  if(resting){write('now','练习完成');write('next','重新播放，或选择下一段');return}
  const instrumental=(meta.lyrics.interludes||[]).find(([a,z])=>q>=a&&q<z);

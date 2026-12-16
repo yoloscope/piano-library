@@ -1,15 +1,15 @@
-# 我的钢琴谱库
+# 我的钢琴谱库 · [Yoloscope](https://yoloscope.github.io/)
 
-## [打开谱库](https://zhaohe33.github.io/balalaika-piano/)
+## [打开谱库](https://yoloscope.github.io/piano-library/)
 
 平板、电脑和手机都能用。直接收藏上面的网址或扫码，电脑关机后仍可打开。可按歌名、电影名或作者搜索，点封面试听全曲，点爱心收藏。
 
-[<img src="./docs/practice-qr.png" width="156" height="156" alt="扫码打开钢琴谱库">](https://zhaohe33.github.io/balalaika-piano/)
+[<img src="./docs/practice-qr.png" width="156" height="156" alt="扫码打开钢琴谱库">](https://yoloscope.github.io/piano-library/)
 
 | 曲目 | 弹法 | 练习起点 | 跟弹 | 琴谱 | 试听 |
 | --- | --- | --- | --- | --- | --- |
-| Another Day of Sun · 爱乐之城 | 进阶独奏，118 小节 | 第 1–2 小节，右手 54 拍 | [开始练习](https://zhaohe33.github.io/balalaika-piano/another-day-of-sun.html) | [11 页 PDF](https://zhaohe33.github.io/balalaika-piano/another-day-of-sun.pdf) | [MP3](https://zhaohe33.github.io/balalaika-piano/another-day-of-sun.mp3) |
-| 巴拉莱卡 · 门尼 | 入门弹唱伴奏，109 小节 | 第 9–12 小节，60 拍 | [开始练习](https://zhaohe33.github.io/balalaika-piano/balalaika.html) | [16 页 PDF](https://zhaohe33.github.io/balalaika-piano/balalaika.pdf) | [MP3](https://zhaohe33.github.io/balalaika-piano/balalaika.mp3) |
+| Another Day of Sun · 爱乐之城 | 进阶独奏，118 小节 | 第 1–2 小节，右手 54 拍 | [开始练习](https://yoloscope.github.io/piano-library/another-day-of-sun.html) | [11 页 PDF](https://yoloscope.github.io/piano-library/another-day-of-sun.pdf) | [MP3](https://yoloscope.github.io/piano-library/another-day-of-sun.mp3) |
+| 巴拉莱卡 · 门尼 | 入门弹唱伴奏，109 小节 | 第 9–12 小节，60 拍 | [开始练习](https://yoloscope.github.io/piano-library/balalaika.html) | [16 页 PDF](https://yoloscope.github.io/piano-library/balalaika.pdf) | [MP3](https://yoloscope.github.io/piano-library/balalaika.mp3) |
 
 ## 第一次跟弹
 
@@ -21,7 +21,7 @@
 
 ## 巴拉莱卡原版资源
 
-[离线网页](https://github.com/zhaohe33/balalaika-piano/releases/download/v1.0.0/balalaika-practice.html)　·　[琴谱](https://github.com/zhaohe33/balalaika-piano/releases/download/v1.0.0/balalaika-score.pdf)　·　[完整练习包](https://github.com/zhaohe33/balalaika-piano/releases/download/v1.0.0/balalaika-piano.zip)　·　[和弦与指法](https://github.com/zhaohe33/balalaika-piano/releases/download/v1.0.0/balalaika-chords.pdf)　·　[和弦小课和听辨音频](https://github.com/zhaohe33/balalaika-piano/releases/download/v1.0.0/balalaika-chords.zip)
+[离线网页](https://github.com/yoloscope/piano-library/releases/download/v1.0.0/balalaika-practice.html)　·　[琴谱](https://github.com/yoloscope/piano-library/releases/download/v1.0.0/balalaika-score.pdf)　·　[完整练习包](https://github.com/yoloscope/piano-library/releases/download/v1.0.0/balalaika-piano.zip)　·　[和弦与指法](https://github.com/yoloscope/piano-library/releases/download/v1.0.0/balalaika-chords.pdf)　·　[和弦小课和听辨音频](https://github.com/yoloscope/piano-library/releases/download/v1.0.0/balalaika-chords.zip)
 
 根目录保留首版的独立网页和教学视频。若要在家庭 Wi-Fi 内临时打开旧版练习包，可在 Windows 解压后双击 `平板扫码打开.cmd`，生成 10 分钟有效的二维码。此工具使用 Python 3、Tk 和 ReportLab。
 
@@ -30,7 +30,7 @@
 1. 在 [library](library/) 内新建编曲模块，参照 [another_day_of_sun.py](library/another_day_of_sun.py) 定义 `piece`。左右手单独记谱，时值以十六分音符为单位。例如 `Ab3/1 C4/3 Eb4/5` 是依次弹三个八分音符，`C4+E4+G4/135:4` 是同时按下三个键并记一拍，`-:1` 休息四分之一拍。
 2. 在 [catalog.json](library/catalog.json) 添加一项，使用唯一的 `id` 和模块名 `source`，设置标题、调性、封面、起步小节、速度、分段、歌词信息与参考来源。封面可复用现有图案，或在 [docs](docs/) 新增 SVG 和对应样式。曲目顺序与目录一致。
 3. 运行构建与核验。程序从同一份音符生成跟弹页、试听、琴谱、[MusicXML 和两种速度的 MIDI](琴谱源文件/)。首版《巴拉莱卡》复用原有编曲和录音。网页共用 [练习页模板](.work/practice.html)、[五线谱](.work/sheet.js)、[落键](.work/roll.js) 和 [样式](.work/tablet.css)。
-4. 确认新曲发布范围和使用权，核对演奏及排版后，提交到 GitHub。Pages 从 `main` 分支的 `docs/` 发布。首页是谱库，保留原网址和二维码。
+4. 确认新曲发布范围和使用权，核对演奏及排版后，提交到 GitHub。Pages 从 `main` 分支的 `docs/` 发布。网站地址由 `library/score.py` 的 `SITE_URL` 指定，构建时一并生成平板二维码和 PDF 跟弹链接。
 
 构建环境为 Windows、Python 3.11、Node.js、FFmpeg、微软雅黑和 Segoe UI。命令在仓库根目录执行。
 

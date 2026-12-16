@@ -1,5 +1,5 @@
 """A4 practice edition, with staff and annotated fingering aligned to each attack."""
-from score import PDF, TMP, label
+from score import PDF, SITE_URL
 from webmusic import layers, mark, ints
 from staff import draw_system
 from collections import Counter
@@ -31,8 +31,7 @@ def render(piece,meta,pages):
     c=canvas.Canvas(str(path),pagesize=A4,pageCompression=1,invariant=1)
     c.setTitle(meta['title']+' | 双手钢琴跟弹谱')
     c.setAuthor(meta['artist']+' · 钢琴练习编曲')
-    base='https://zhaohe33.github.io/balalaika-piano/'
-    url=base+meta['id']+'.html'
+    url=SITE_URL+meta['id']+'.html'
     def text(x,y,s,sz=10,font='Text',color=INK,align='l',limit=500):
         s=str(s)
         bits=[(ch,'Sym' if ch in '♭♯' else 'Bold' if font=='Num' and ord(ch)>255 else font) for ch in s]

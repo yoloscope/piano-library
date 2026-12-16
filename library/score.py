@@ -7,6 +7,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE_URL = 'https://yoloscope.github.io/piano-library/'
 WORK = ROOT / '.work'
 DOCS = ROOT / 'docs'
 TMP = ROOT / 'tmp' / 'pdfs'

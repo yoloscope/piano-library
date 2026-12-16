@@ -10,13 +10,28 @@ import re
 import shutil
 import subprocess
 
-from score import DOCS, ROOT, WORK, PDF
+from score import DOCS, ROOT, WORK, PDF, SITE_URL
 from listen import samples, render as render_audio
 from music import export_files
 from webmusic import extract
 
 def js(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+
+def tablet_qr():
+    """Use the same public address for the tablet, printed links and offline files."""
+    from reportlab.graphics.barcode import qrencoder
+    from PIL import Image
+    qr=qrencoder.QRCode(None,qrencoder.QRErrorCorrectLevel.Q)
+    qr.addData(SITE_URL)
+    qr.make()
+    n=qr.getModuleCount()
+    image=Image.new('1',(n+8,n+8),1)
+    for y in range(n):
+        for x in range(n):
+            if qr.isDark(y,x):
+                image.putpixel((x+4,y+4),0)
+    image.resize(((n+8)*20,)*2,Image.Resampling.NEAREST).save(DOCS/'practice-qr.png')
 
 def archival(meta):
     # Keep the first publication intact. Reuse the validated hand positions,
@@ -50,6 +65,7 @@ def write_player(data,meta):
     bank=samples(keys)
     assert all(min(abs(n-k) for k in bank)<=4 for n in keys)
     code=(WORK/'practice.html').read_text('utf8')
+    code=code.replace('{{SITE_URL}}',SITE_URL)
     for tag,name in [('TABLET_CSS','tablet.css'),('SHEET_JS','sheet.js'),('ROLL_JS','roll.js')]:
         marker='/*'+tag+'*/'
         assert code.count(marker)==1
@@ -69,6 +85,7 @@ def write_player(data,meta):
 
 def main(audio=True):
     os.chdir(ROOT)
+    tablet_qr()
     catalog=json.loads((ROOT/'library/catalog.json').read_text('utf8'))
     ids=set()
     shelf=[]
