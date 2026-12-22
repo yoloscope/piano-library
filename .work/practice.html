@@ -40,7 +40,12 @@
 <div id="transport">
 <button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg><span>播放</span></button>
 <button type="button" id="prev" title="上一组落键（左方向键）">上一组</button><button type="button" id="nextGroup" title="下一组落键（右方向键）">下一组</button>
-<input aria-label="选择要练的小节" id="seek" type="range" min="1" max="2" value="1" step="0.01">
+<button type="button" id="chooseBars" aria-haspopup="dialog" aria-controls="options" title="自定义小节区间">区间 <span id="rangeName"></span></button>
+<div id="timeline">
+<div id="seekTicks" aria-hidden="true"></div>
+<input aria-label="练习时间轴" id="seek" type="range" min="0" max="1" value="0" step="any" title="拖动定位，左右方向键移动一拍">
+<span id="seekHint" aria-hidden="true" hidden></span>
+</div>
 <output id="position"></output>
 </div>
 <div class="params">
@@ -56,15 +61,38 @@
 <dialog id="options" aria-labelledby="adjustTitle">
 <div class="flex between modalTop"><h2 id="adjustTitle">练习设置</h2><button id="closeOpts" type="button">完成</button></div>
 <div class="inset">
-<div class="flex"><label>从第<input id="lo" type="number" min="1" value="1">小节</label><label>到第<input id="hi" type="number" min="1" value="2">小节</label><button id="setPart">练这一段</button><button id="jump">回段首</button><button id="resetStart">回到起步练习</button></div>
+<form id="barForm" novalidate>
+<p class="dim" id="barLimits"></p>
+<div class="bounds">
+<div><label for="lo">开始小节</label><div class="stepper">
+<button type="button" data-step="-1" aria-label="开始小节减一">−</button>
+<input id="lo" type="number" min="1" step="1" inputmode="numeric" value="1" required aria-describedby="selectionError">
+<button type="button" data-step="1" aria-label="开始小节加一">+</button>
+</div></div>
+<div><label for="hi">结束小节</label><div class="stepper">
+<button type="button" data-step="-1" aria-label="结束小节减一">−</button>
+<input id="hi" type="number" min="1" step="1" inputmode="numeric" value="2" required aria-describedby="selectionError">
+<button type="button" data-step="1" aria-label="结束小节加一">+</button>
+</div></div>
+</div>
+<div class="quickBars">
+<button type="button" id="oneBar">只练当前小节</button>
+<button type="button" id="fourBars">从这里练 4 小节</button>
+<button type="button" id="allBars">整首</button>
+</div>
 <p id="selectionError" role="alert"></p>
+<div class="flex between"><label class="check"><input type="checkbox" id="rangeLoop">循环这段</label><span id="rangeSummary" aria-live="polite"></span></div>
+<button id="setPart" type="submit">应用区间</button>
+</form>
+<div class="flex"><button id="jump">回段首</button><button id="resetStart">回到起步练习</button></div>
 <p id="exercise"></p><hr><p id="status" role="status"></p>
 <div class="flex opt"><label>歌词提前<input id="delay" type="range" min="-2000" max="2000" value="0" step="50">推后</label><span id="offset">0.00 秒</span><button id="retry">重新联网匹配</button><label class="file">用自己的歌词<input type="file" accept=".lrc,.srt,.vtt,.txt" id="lrc"></label></div>
 <hr>
 <p>点五线谱里的小节就能跳到那里。上行用右手，下行用左手。金色竖线标出当前进度，音符亮起时按下同色琴键。</p>
 <p>“预看”会随屏幕高度自动调整，也能自己选小节数。音块接近琴键时，间距会变大，方便看指号。想让远处的字也变大，就少看几小节。落键区左边是小节号，↺ 表示回到段首。点“专注”可以收起键位表和下方选项，再点“恢复”就能调速度和段落。</p>
 <p>点播放，先听一小节预备拍。音块碰到琴键就按，灯灭就松手。圆圈指手指，字母旁的小数字指音区。上下两行对齐就一起弹。“延”是按住，“休”是休息。每格一拍，竖线分隔同一拍里的不同落键。</p>
-<p>空格播放或暂停，左右方向键逐组听。拖动进度条可跳小节。选“只听节拍”就能关掉示范琴声，保留歌词和琴键提示。单独按“上一组”或“下一组”仍能听到相应的音。</p>
+<p>点“区间”选开始和结束小节，两个小节都会包含在内。填相同的数字可以只练一个小节。时间轴覆盖所选区间，拖动时看小节和拍数，松手后按原来的播放或暂停状态继续。</p>
+<p>空格播放或暂停，左右方向键逐组听。选中时间轴后，用左右方向键移动一拍，Page Up / Page Down 移动一小节。选“只听节拍”就能关掉示范琴声，保留歌词和琴键提示。单独按“上一组”或“下一组”仍能听到相应的音。</p>
 <p>歌词按歌曲时间轴逐句显示，换速时自动跟随。可使用原唱时间轴的 LRC、SRT 或 VTT。网络不可用时，键盘仍可练习。导入的歌词只留在本页，用完关闭即可。</p>
 <div class="sources"><p id="about"></p><p id="links"><a id="lySource" target="_blank" rel="noreferrer">同步歌词来自 LRCLIB</a></p>
 <p>钢琴采用 Alexander Holm 的 <a href="https://sfzinstruments.github.io/pianos/salamander/" target="_blank" rel="noreferrer">Salamander Grand Piano v3</a>，经 Tone.js 分发，按 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a> 使用。采样经过裁剪、移调、声道混合及重采样。</p>
@@ -110,12 +138,13 @@ function option(l,h,t){
 }
 option(firstBar,lastBar,'起步');
 option(1,LENGTH,'整首');
+$('part').add(new Option('自定义小节区间…','custom'));
 for(const row of [...meta.presets,...score.sections])option(...row);
-const custom=new Option('自选小节','custom');custom.disabled=true;$('part').add(custom);
+const custom=new Option();
 for(const s of meta.speeds)$('speed').add(new Option(s+' 拍',s));
 $('speed').add(new Option('目标 · '+meta.tempoText+' 拍','target'));
 $('speed').value=meta.slow;$('hand').value=meta.hand;
-for(const id of ['lo','hi','seek'])$(id).max=LENGTH;
+for(const id of ['lo','hi'])$(id).max=LENGTH;
 $('lySource').href='https://lrclib.net/api/get/'+meta.lyrics.ids[0];
 $('about').textContent=meta.credits;
 $('exercise').textContent=meta.hint;
@@ -141,7 +170,7 @@ const bpm=q=>speed==='target'?atTempo(q,'q').bpm:speed;
 // original recording's beats. The slider stays in source seconds.
 const lyricTime=q=>(meta.lyrics.referenceBpm?q*60/meta.lyrics.referenceBpm:T(q,'target'))+meta.lyrics.offset-applied;
 const allow=e=>hand==='B'||e.side===hand;
-const stamp=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const stamp=t=>{t=Math.max(0,Math.floor(t+1e-7));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const write=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
 const COLORS=['R','L'];
 const boxes=Array.from({length:METER},()=>{
@@ -331,8 +360,8 @@ function start(preface){
  ready();
  if(audio&&audio.state!=='running')audio.resume().catch(()=>write('message','请在浏览器中允许播放声音'));
  newBus();
- if(resting||position>=right-.001){position=left;resting=false;preface=true}
- origin=clamp(position,left,right-.001);
+ if(resting||position>=right){position=left;resting=false;preface=true}
+ origin=clamp(position,left,right-.00001);
  counting=!!preface;
  const dt=60/bpm(origin);
  anchor=playTime()+.065+(preface?dt*METER:0);
@@ -374,25 +403,95 @@ function step(dir){
 $('prev').onclick=()=>step(-1);$('nextGroup').onclick=()=>step(1);$('play').onclick=flip;
 function range(l,r,loop){
  stop();left=(l-1)*METER;right=r*METER;position=origin=left;first=true;resting=false;
- $('seek').min=String(l);$('seek').max=String(r+1);
- $('lo').value=l;$('hi').value=r;$('loop').checked=loop;
+ const key=l+'-'+r,name=l===r?String(l):l+'–'+r;
+ if(!seenParts.has(key)){
+   custom.value=key;custom.textContent='自选 · '+name;
+   if(!custom.parentNode)$('part').add(custom,3);
+ }
+ $('part').value=key;
+ write('rangeName',name);
+ $('chooseBars').setAttribute('aria-label','自定义小节区间，当前第 '+name+' 小节');
+ $('loop').checked=loop;
  if(hand==='L'&&!events.some(e=>e.q>=left&&e.q<right&&allow(e))){hand='B';$('hand').value='B'}
- paintButton();redraw();
+ paintButton();redraw();savePractice();
 }
-$('part').onchange=()=>{const [lo,hi]=$('part').value.split('-').map(Number);range(lo,hi,hi-lo<LENGTH-1)};
-$('setPart').onclick=()=>{
+const settings=$('options');
+function checkBounds(){
  const l=$('lo').valueAsNumber,h=$('hi').valueAsNumber;
- if(!Number.isInteger(l)||!Number.isInteger(h)||l<1||l>h||h>LENGTH){write('selectionError','小节范围是 1 到 '+LENGTH+'，结束小节要大于或等于开始小节。');return}
- custom.textContent='自选 · '+l+'-'+h;$('part').value='custom';range(l,h,true);closeSettings();
+ const valid=n=>Number.isInteger(n)&&n>=1&&n<=LENGTH;
+ const invalid=!valid(l)||!valid(h),reversed=!invalid&&h<l;
+ $('lo').setAttribute('aria-invalid',String(!valid(l)));
+ $('hi').setAttribute('aria-invalid',String(!valid(h)||reversed));
+ write('selectionError',invalid?'请输入 1 到 '+LENGTH+' 之间的整数。':reversed?'结束小节不能早于开始小节。':'');
+ write('rangeSummary',invalid||reversed?'':'共 '+(h-l+1)+' 小节 · '+stamp(T(h*METER)-T((l-1)*METER)));
+ return !invalid&&!reversed;
+}
+function fillBounds(l,h){
+ $('lo').value=l;$('hi').value=h;checkBounds();
+}
+function showBarShortcuts(){
+ write('barLimits','当前第 '+displayedBar+' 小节 · 全曲 '+LENGTH+' 小节');
+ const available=Math.min(4,LENGTH-displayedBar+1);
+ $('fourBars').hidden=available===1;
+ write('fourBars','从这里练 '+available+' 小节');
+}
+function openSettings(onlyBars){
+ settings.classList.toggle('rangeOnly',onlyBars);
+ write('adjustTitle',onlyBars?'自定义小节区间':'练习设置');
+ write('closeOpts',onlyBars?'取消':'完成');
+ showBarShortcuts();
+ fillBounds(left/METER+1,right/METER);
+ $('rangeLoop').checked=$('loop').checked;
+ if(typeof settings.showModal==='function')settings.showModal();
+ else settings.setAttribute('open','');
+ settings.scrollTop=0;
+}
+function closeSettings(){
+ if(typeof settings.close==='function')settings.close();
+ else settings.removeAttribute('open');
+}
+$('more').onclick=()=>openSettings(false);
+$('chooseBars').onclick=()=>openSettings(true);
+$('closeOpts').onclick=closeSettings;
+settings.addEventListener('click',e=>{
+ if(e.target!==settings)return;
+ const box=settings.getBoundingClientRect();
+ if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeSettings();
+});
+$('barForm').oninput=checkBounds;
+for(const button of document.querySelectorAll('[data-step]')){
+ button.onclick=()=>{
+   const field=button.parentNode.querySelector('input');
+   const n=field.valueAsNumber;
+   field.value=Number.isFinite(n)?clamp(Math.round(n)+Number(button.dataset.step),1,LENGTH):displayedBar;
+   checkBounds();
+ };
+}
+$('oneBar').onclick=()=>fillBounds(displayedBar,displayedBar);
+$('fourBars').onclick=()=>fillBounds(displayedBar,Math.min(LENGTH,displayedBar+3));
+$('allBars').onclick=()=>fillBounds(1,LENGTH);
+$('part').onchange=()=>{
+ if($('part').value==='custom'){
+   $('part').value=(left/METER+1)+'-'+right/METER;
+   openSettings(true);return;
+ }
+ const [lo,hi]=$('part').value.split('-').map(Number);
+ range(lo,hi,hi-lo<LENGTH-1);
+};
+$('barForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!checkBounds()){$('barForm').querySelector('[aria-invalid=true]').focus();return}
+ range($('lo').valueAsNumber,$('hi').valueAsNumber,$('rangeLoop').checked);closeSettings();
 };
 $('whole').onclick=()=>{
- stop();$('part').value='1-'+LENGTH;$('speed').value=speed='target';$('hand').value=hand='B';$('test').checked=false;$('click').disabled=false;$('click').checked=false;
+ stop();$('speed').value=speed='target';$('hand').value=hand='B';$('test').checked=false;$('click').disabled=false;$('click').checked=false;
  range(1,LENGTH,false);start(true);
 };
-$('jump').onclick=()=>{stop();position=left;first=true;resting=false;paintButton();redraw()};
+$('jump').onclick=()=>{stop();position=left;first=true;resting=false;paintButton();redraw();savePractice();closeSettings()};
 function adjust(){
  const resume=playing;stop();speed=$('speed').value==='target'?'target':Number($('speed').value);hand=$('hand').value;
  if(resume)start(first);else redraw();
+ savePractice();
 }
 for(const id of ['speed','hand','loop','click'])$(id).onchange=adjust;
 let previousClick=true;
@@ -401,15 +500,78 @@ $('test').onchange=()=>{
  else{$('click').disabled=false;$('click').checked=previousClick}
  adjust();
 };
-let wasRunning=false;
-$('seek').oninput=()=>{
- if(playing)wasRunning=true;stop();
- const q=Math.floor(+$('seek').value-1)*METER;position=clamp(q,left,right-METER);
- first=true;resting=false;paintButton();redraw();
+// The native slider measures elapsed seconds in the active range. The score,
+// keyboard and scheduler use beats, including across changes of tempo.
+const seek=$('seek'),timeline=$('timeline');
+let scrub=null;
+function beginScrub(pointerId){
+ scrub={pointerId,resume:playing};
+ stop();
+ $('seekHint').hidden=false;
+}
+function previewBeat(q){
+ position=origin=clamp(q,left,right);
+ resting=position===right;first=false;
+ paintButton();redraw();
+}
+function finishScrub(resume=scrub?.resume){
+ if(!scrub)return;
+ scrub=null;$('seekHint').hidden=true;
+ if(resume&&resting&&$('loop').checked){position=origin=left;resting=false}
+ if(resume&&!resting)start(false);
+ else redraw();
+}
+seek.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||scrub)return;
+ beginScrub(e.pointerId);
+});
+seek.oninput=()=>{
+ // Read before stop() can redraw. Keyboard and assistive input can arrive
+ // without a pointer gesture, in which case one input is a complete seek.
+ const elapsed=seek.valueAsNumber,instant=!scrub;
+ if(instant)beginScrub(null);
+ const q=Q(T(left)+elapsed);
+ previewBeat(Math.round(q*1e6)/1e6);
+ if(instant)finishScrub();
 };
-$('seek').onchange=()=>{if(wasRunning){wasRunning=false;start(true)}};
+for(const event of ['pointerup','pointercancel']){
+ window.addEventListener(event,e=>{if(e.pointerId===scrub?.pointerId)finishScrub()});
+}
+window.addEventListener('blur',()=>finishScrub(false));
+seek.onkeydown=e=>{
+ if(scrub||e.ctrlKey||e.metaKey||e.altKey)return;
+ const q=counting?origin:position;
+ const dest={ArrowLeft:q-1,ArrowDown:q-1,ArrowRight:q+1,ArrowUp:q+1,
+             PageDown:q-METER,PageUp:q+METER,Home:left,End:right};
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)flip();return}
+ if(!Number.isFinite(dest[e.key]))return;
+ e.preventDefault();beginScrub(null);previewBeat(dest[e.key]);finishScrub();
+};
+// Show beats for a single measure, bar lines for short phrases. Draw them
+// at their actual times so the markings follow the tempo map.
+let tickLayout='';
+function drawTimeline(focus,elapsed,dur){
+ const layout=left+'/'+right+'/'+speed;
+ if(tickLayout!==layout){
+   tickLayout=layout;
+   seek.max=String(dur);
+   const ticks=$('seekTicks'),step=right-left===METER?1:METER;
+   ticks.replaceChildren();
+   if(right-left<=16*METER)for(let q=left+step;q<right;q+=step){
+     const mark=document.createElement('i');
+     mark.style.left=(100*(T(q)-T(left))/dur)+'%';ticks.append(mark);
+   }
+ }
+ const clock=stamp(elapsed)+' / '+stamp(dur);
+ const spot=resting?'区间结束':'第 '+barOf(focus)+' 小节 · 第 '+(Math.floor(focus%METER)+1)+' 拍';
+ write('position',clock);
+ if(!scrub)seek.value=String(elapsed);
+ timeline.style.setProperty('--progress',(100*elapsed/dur)+'%');
+ seek.setAttribute('aria-valuetext',spot+'，'+clock);
+ if(scrub)write('seekHint',spot+'　'+stamp(elapsed));
+}
 window.addEventListener('keydown',e=>{
- if($('options').open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea,summary,a'))return;
+ if(settings.open||scrub||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea,summary,a'))return;
  if(e.code==='Space'&&e.target.matches('button')&&e.target.id!=='play')return;
  if(e.code==='Space'||e.code==='ArrowRight'||e.code==='ArrowLeft'){
    e.preventDefault();if(e.code==='Space'){if(!e.repeat)flip()}else step(e.code==='ArrowRight'?1:-1);
@@ -438,7 +600,7 @@ if(steps.length){
      if(speed==='target')$('speed').value=speed=meta.slow;
      $('hand').value=hand=side;
      $('test').checked=false;$('click').disabled=false;$('click').checked=true;
-     $('part').value=lo+'-'+hi;range(lo,hi,true);savePractice();
+     range(lo,hi,true);
    };
    nav.append(btn);return btn;
  });
@@ -484,15 +646,15 @@ function redraw(){
  const q=resting?right:position,count=playing&&counting&&q<origin-.00001;
  const focus=clamp(count?origin:q,left,right-.00001);
  const bar=barOf(focus),local=((q%METER)+METER)%METER;
+ const changed=bar!==displayedBar;
  displayedBar=bar;
- const secs=T(clamp(q,left,right))-T(left),dur=T(right)-T(left);
- write('position',stamp(count?T(origin)-T(left):secs)+' / '+stamp(dur));
+ const secs=T(count?origin:clamp(q,left,right))-T(left),dur=T(right)-T(left);
+ drawTimeline(focus,secs,dur);
+ if(settings.open&&changed)showBarShortcuts();
  const barName=section(bar);
  showStep();
  write('place',count?'预备 · '+clamp(Math.ceil(origin-q),1,METER)+' 拍':resting?'练习完成':barName+'　'+bar+' / '+LENGTH);
  write('tip',count?(lightsOnly?'先看':'先听')+counter+'，准备第 '+bar+' 小节':hand==='L'&&lessonStage>=0?steps[lessonStage][4]:score.guide[bar-1]);
- $('seek').value=String(focus/METER+1);
- $('seek').setAttribute('aria-valuetext','第 '+bar+' 小节');
  renderGrid(bar,local,count);
  lyricDisplay(q,bar);
  drawStaff(bar,focus,count);
@@ -513,7 +675,7 @@ function animation(){
 const storageKey='piano.v2.'+meta.id;
 let saveReady=false,lastSaved='',resumeOnLoad=location.search.includes('resume=1');
 function savePractice(){
- if(!saveReady||counting)return;
+ if(!saveReady||counting||scrub)return;
  const bar=resting?left/METER+1:clamp(barOf(position),left/METER+1,right/METER);
  const saved={bar,lo:left/METER+1,hi:right/METER,speed,hand,loop:$('loop').checked,click:$('test').checked?previousClick:$('click').checked,look:$('lookahead').value};
  const json=JSON.stringify(saved);
@@ -529,9 +691,6 @@ function restorePractice(){
  if(![bar,lo,hi].every(Number.isInteger)||lo<1||hi>LENGTH||lo>bar||hi<bar)return;
  if(['B','R','L'].includes(data.hand))$('hand').value=hand=data.hand;
  if(meta.speeds.includes(data.speed)||data.speed==='target')$('speed').value=speed=data.speed;
- const seg=lo+'-'+hi;
- if(!seenParts.has(seg))custom.textContent='自选 · '+seg;
- $('part').value=seenParts.has(seg)?seg:'custom';
  $('click').checked=!!data.click;
  if(Array.from($('lookahead').options).some(o=>o.value===data.look))$('lookahead').value=data.look;
  range(lo,hi,!!data.loop);position=origin=(bar-1)*METER;redraw();
@@ -539,7 +698,6 @@ function restorePractice(){
 $('resetStart').onclick=()=>{
  stop();$('speed').value=speed=meta.slow;$('hand').value=hand=meta.hand;
  $('test').checked=false;$('click').disabled=false;$('click').checked=true;
- $('part').value=firstBar+'-'+lastBar;
  range(firstBar,lastBar,true);closeSettings();
 };
 window.addEventListener('pagehide',()=>{stop();savePractice()});

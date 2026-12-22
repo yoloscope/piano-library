@@ -127,24 +127,6 @@ function drawStaff(bar,focus,count){
  staffCursor.hidden=resting||count;
  if(!staffCursor.hidden)staffCursor.style.transform='translateX('+fmt(dx)+'px)';
 }
-const settings=$('options');
-function closeSettings(){
- if(typeof settings.close==='function')settings.close();
- else settings.removeAttribute('open');
-}
-$('more').onclick=()=>{
- write('selectionError','');
- if(typeof settings.showModal==='function')settings.showModal();
- else settings.setAttribute('open','');
- settings.scrollTop=0;
-};
-$('closeOpts').onclick=closeSettings;
-$('jump').addEventListener('click',closeSettings);
-settings.addEventListener('click',e=>{
- if(e.target!==settings)return;
- const box=settings.getBoundingClientRect();
- if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeSettings();
-});
 $('focusMode').onclick=()=>{
  const on=document.body.classList.toggle('focused');
  $('focusMode').setAttribute('aria-pressed',String(on));
